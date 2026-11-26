@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Channels — Dipom Dutta</title>
+  <meta name="description" content="Watch DIPOM Abroad and DIPOM Talks — YouTube channels by Dipom Dutta covering abroad life and finance." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/channels.css" />
+</head>
+<body>
+
+  <!-- ======= NAVBAR ======= -->
+  <nav class="navbar scrolled" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">Dipom<span class="logo-dot">.</span></a>
+      <ul class="nav-menu" id="navMenu">
+        <li><a href="index.html"            class="nav-link">Home</a></li>
+        <li><a href="index.html#about"      class="nav-link">About</a></li>
+        <li><a href="channels.html"         class="nav-link active">Channels</a></li>
+        <li><a href="index.html#projects"   class="nav-link">Projects</a></li>
+        <li><a href="index.html#contact"    class="nav-link">Contact</a></li>
+      </ul>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ======= PAGE HERO ======= -->
+  <section class="ch-hero">
+    <div class="ch-hero-bg">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="grid-overlay"></div>
+    </div>
+    <div class="ch-hero-content container">
+      <span class="section-tag">My YouTube Channels</span>
+      <h1 class="ch-hero-title">Content I <span class="gradient-text">Create</span></h1>
+      <p class="ch-hero-sub">Finance, investing &amp; abroad life — two channels, one creator.</p>
+    </div>
+  </section>
+
+  <!-- ======= CHANNEL TABS ======= -->
+  <section class="ch-main">
+    <div class="container">
+
+      <!-- Tab switcher -->
+      <div class="ch-tabs" id="chTabs">
+        <button class="ch-tab active" data-tab="abroad">
+          <div class="tab-icon abroad-icon"><i class="fab fa-youtube"></i></div>
+          <div class="tab-text">
+            <span class="tab-name">DIPOM Abroad</span>
+            <span class="tab-handle">@dipomabroad</span>
+          </div>
+        </button>
+        <button class="ch-tab" data-tab="talks">
+          <div class="tab-icon talks-icon"><i class="fas fa-chart-line"></i></div>
+          <div class="tab-text">
+            <span class="tab-name">DIPOM Talks</span>
+            <span class="tab-handle">@dipomtalks</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Status bar -->
+      <div class="ch-status" id="chStatus">
+        <div class="status-info" id="statusInfo">
+          <span class="status-loading" id="statusLoading">
+            <i class="fas fa-circle-notch fa-spin"></i> Fetching latest videos…
+          </span>
+          <span class="status-count" id="statusCount" style="display:none;"></span>
+        </div>
+        <a class="ch-visit-btn" id="chVisitBtn" href="https://www.youtube.com/@dipomabroad" target="_blank" rel="noopener">
+          <i class="fab fa-youtube"></i> Visit Channel
+        </a>
+      </div>
+
+      <!-- Video grid -->
+      <div class="video-grid" id="videoGrid">
+        <!-- Skeleton loaders -->
+        <div class="video-skeleton" aria-hidden="true"><div class="sk-thumb"></div><div class="sk-line long"></div><div class="sk-line short"></div><div class="sk-line medium"></div></div>
+        <div class="video-skeleton" aria-hidden="true"><div class="sk-thumb"></div><div class="sk-line long"></div><div class="sk-line short"></div><div class="sk-line medium"></div></div>
+        <div class="video-skeleton" aria-hidden="true"><div class="sk-thumb"></div><div class="sk-line long"></div><div class="sk-line short"></div><div class="sk-line medium"></div></div>
+        <div class="video-skeleton" aria-hidden="true"><div class="sk-thumb"></div><div class="sk-line long"></div><div class="sk-line short"></div><div class="sk-line medium"></div></div>
+        <div class="video-skeleton" aria-hidden="true"><div class="sk-thumb"></div><div class="sk-line long"></div><div class="sk-line short"></div><div class="sk-line medium"></div></div>
+        <div class="video-skeleton" aria-hidden="true"><div class="sk-thumb"></div><div class="sk-line long"></div><div class="sk-line short"></div><div class="sk-line medium"></div></div>
+      </div>
+
+      <!-- Error state -->
+      <div class="ch-error" id="chError" style="display:none;">
+        <i class="fas fa-exclamation-triangle"></i>
+        <h3>Couldn't load videos right now</h3>
+        <p>No worries — you can watch all videos directly on YouTube.</p>
+        <a href="#" id="errorYtLink" class="btn btn-primary" target="_blank" rel="noopener">
+          <i class="fab fa-youtube"></i> Open YouTube Channel
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ======= VIDEO MODAL ======= -->
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <button class="modal-close" id="modalClose" aria-label="Close video">
+        <i class="fas fa-times"></i>
+      </button>
+
+      <!-- Player -->
+      <div class="modal-player">
+        <div class="player-wrap">
+          <iframe id="modalIframe"
+            src=""
+            title="YouTube video player"
+            frameborder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen>
+          </iframe>
+        </div>
+      </div>
+
+      <!-- Info -->
+      <div class="modal-info">
+        <div class="modal-channel-badge" id="modalChannelBadge"></div>
+        <h2 class="modal-title" id="modalTitle"></h2>
+        <div class="modal-meta" id="modalMeta"></div>
+
+        <div class="modal-summary-box">
+          <h4><i class="fas fa-align-left"></i> Video Summary</h4>
+          <p id="modalSummary" class="modal-summary-text"></p>
+        </div>
+
+        <a id="modalYtLink" href="#" target="_blank" rel="noopener" class="modal-yt-link">
+          <i class="fab fa-youtube"></i> Watch on YouTube
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= FOOTER ======= -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <a href="index.html" class="footer-logo">Dipom<span class="gradient-text">.</span></a>
+        <p class="footer-tagline">IT for Business student in Malta | Finance &amp; Abroad Creator</p>
+        <div class="footer-socials">
+          <a href="https://www.youtube.com/@dipomabroad" target="_blank" rel="noopener" title="DIPOM Abroad"><i class="fab fa-youtube"></i></a>
+          <a href="https://www.youtube.com/@dipomtalks"  target="_blank" rel="noopener" title="DIPOM Talks"><i class="fab fa-youtube"></i></a>
+          <a href="https://www.instagram.com/dipom_talks/" target="_blank" rel="noopener" title="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="https://www.linkedin.com/in/dipom-dutta-759b48179/" target="_blank" rel="noopener" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+          <a href="mailto:support@dipomdutta.com" title="Email"><i class="fas fa-envelope"></i></a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; <span id="year"></span> Dipom Dutta. All rights reserved.</p>
+        <p>Made with <span>❤️</span> from Malta 🇲🇹</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/channels.js"></script>
+</body>
+</html>
