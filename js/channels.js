@@ -36,11 +36,12 @@ const RSS2JSON  = 'https://api.rss2json.com/v1/api.json';
 const YT_RSS    = (channelId) =>
   `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`;
 const FEED_URL  = (channelId) =>
-  `${RSS2JSON}?rss_url=${encodeURIComponent(YT_RSS(channelId))}&count=15&api_key=lxnvtcahkh4bfhzmzuyeenctfu3drdnlpzk0s3jo`;
+  `${RSS2JSON}?rss_url=${encodeURIComponent(YT_RSS(channelId))}`;
 
-/* Video ID from YouTube watch URL */
+/* Video ID from YouTube watch URL, Shorts URL, or guid */
 const videoIdFrom = (url) => {
-  const m = url.match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/);
+  if (!url) return null;
+  const m = url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|yt:video:)([a-zA-Z0-9_-]{11})/);
   return m ? m[1] : null;
 };
 
