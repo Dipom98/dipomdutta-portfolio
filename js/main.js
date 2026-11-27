@@ -133,7 +133,7 @@ if (orb1 && orb2 && window.matchMedia('(hover: hover)').matches) {
 }
 
 /* ——— Web3Forms Config (paste your free key from https://web3forms.com) ——— */
-const WEB3FORMS_KEY = '';
+const WEB3FORMS_KEY = '70b74c50-5906-4a68-8b56-292339114f84';
 
 async function sendToWeb3Forms(payload) {
   if (!WEB3FORMS_KEY) return { skipped: true };
