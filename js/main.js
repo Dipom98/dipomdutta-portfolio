@@ -47,6 +47,7 @@ const roles  = [
 let ri = 0, ci = 0, deleting = false;
 
 function tick() {
+  if (!typeEl) return;
   const word = roles[ri];
   typeEl.textContent = word.slice(0, deleting ? ci-- : ++ci);
 
@@ -61,7 +62,7 @@ function tick() {
   }
   setTimeout(tick, deleting ? 55 : 85);
 }
-setTimeout(tick, 1200);
+if (typeEl) setTimeout(tick, 1200);
 
 /* ——— Scroll-reveal (IntersectionObserver) ——— */
 const revealEls = document.querySelectorAll('.reveal');
@@ -135,36 +136,163 @@ if (orb1 && orb2 && window.matchMedia('(hover: hover)').matches) {
 const form      = document.getElementById('contactForm');
 const submitBtn = document.getElementById('submitBtn');
 
-form.addEventListener('submit', (e) => {
-  e.preventDefault();
+if (form) {
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
 
-  const name    = document.getElementById('name').value.trim();
-  const email   = document.getElementById('email').value.trim();
-  const subject = document.getElementById('subject').value.trim();
-  const message = document.getElementById('message').value.trim();
+    const name    = document.getElementById('name').value.trim();
+    const email   = document.getElementById('email').value.trim();
+    const subject = document.getElementById('subject').value.trim();
+    const message = document.getElementById('message').value.trim();
 
-  if (!name || !email || !message) return;
+    if (!name || !email || !message) return;
 
-  const body = `Hi Dipom,\n\n${message}\n\n—\nFrom: ${name}\nEmail: ${email}`;
-  const href = `mailto:support@dipomdutta.com` +
-    `?subject=${encodeURIComponent(subject || `Message from ${name}`)}` +
-    `&body=${encodeURIComponent(body)}`;
+    const body = `Hi Dipom,\n\n${message}\n\n—\nFrom: ${name}\nEmail: ${email}`;
+    const href = `mailto:support@dipomdutta.com` +
+      `?subject=${encodeURIComponent(subject || `Message from ${name}`)}` +
+      `&body=${encodeURIComponent(body)}`;
 
-  window.location.href = href;
+    window.location.href = href;
 
-  // Visual feedback
-  const orig = submitBtn.innerHTML;
-  submitBtn.innerHTML = '<i class="fas fa-check"></i> Opening your email app…';
-  submitBtn.style.background = 'linear-gradient(135deg,#22c55e,#16a34a)';
-  submitBtn.disabled = true;
+    const orig = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<i class="fas fa-check"></i> Opening your email app…';
+    submitBtn.style.background = 'linear-gradient(135deg,#22c55e,#16a34a)';
+    submitBtn.disabled = true;
 
-  setTimeout(() => {
-    submitBtn.innerHTML = orig;
-    submitBtn.style.background = '';
-    submitBtn.disabled = false;
-    form.reset();
-  }, 3200);
-});
+    setTimeout(() => {
+      submitBtn.innerHTML = orig;
+      submitBtn.style.background = '';
+      submitBtn.disabled = false;
+      form.reset();
+    }, 3200);
+  });
+}
+
+/* ——— Consulting Booking Modal & Anti-Spam CAPTCHA ——— */
+const bookingOverlay      = document.getElementById('bookingOverlay');
+const openBookingBtn      = document.getElementById('openBookingBtn');
+const bookingClose        = document.getElementById('bookingClose');
+const bookingDoneBtn      = document.getElementById('bookingDoneBtn');
+const bookingForm         = document.getElementById('bookingForm');
+const bookingFormView     = document.getElementById('bookingFormView');
+const bookingSuccessView  = document.getElementById('bookingSuccessView');
+const bookingSuccessMsg   = document.getElementById('bookingSuccessMsg');
+const bookingEmailFallback= document.getElementById('bookingEmailFallback');
+const bookingError        = document.getElementById('bookingError');
+const captchaQuestion     = document.getElementById('captchaQuestion');
+const captchaAnswer       = document.getElementById('captchaAnswer');
+const captchaRefresh      = document.getElementById('captchaRefresh');
+
+let expectedCaptcha = 0;
+
+function generateCaptcha() {
+  if (!captchaQuestion) return;
+  const a = Math.floor(Math.random() * 9) + 2;
+  const b = Math.floor(Math.random() * 9) + 2;
+  expectedCaptcha = a + b;
+  captchaQuestion.textContent = `${a} + ${b} = ?`;
+  if (captchaAnswer) captchaAnswer.value = '';
+}
+
+function openBookingModal() {
+  if (!bookingOverlay) return;
+  bookingFormView.style.display = 'block';
+  bookingSuccessView.style.display = 'none';
+  bookingError.style.display = 'none';
+  generateCaptcha();
+  document.body.style.overflow = 'hidden';
+  bookingOverlay.classList.add('open');
+}
+
+function closeBookingModal() {
+  if (!bookingOverlay) return;
+  bookingOverlay.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+if (openBookingBtn) openBookingBtn.addEventListener('click', openBookingModal);
+if (bookingClose)   bookingClose.addEventListener('click', closeBookingModal);
+if (bookingDoneBtn) bookingDoneBtn.addEventListener('click', closeBookingModal);
+if (captchaRefresh) captchaRefresh.addEventListener('click', generateCaptcha);
+
+if (bookingOverlay) {
+  bookingOverlay.addEventListener('click', (e) => {
+    if (e.target === bookingOverlay) closeBookingModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && bookingOverlay.classList.contains('open')) closeBookingModal();
+  });
+}
+
+if (bookingForm) {
+  bookingForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    bookingError.style.display = 'none';
+
+    const honeypot = document.getElementById('bkWebsite').value.trim();
+    if (honeypot) return; // Silent spam block
+
+    const name     = document.getElementById('bkName').value.trim();
+    const email    = document.getElementById('bkEmail').value.trim();
+    const whatsapp = document.getElementById('bkWhatsapp').value.trim();
+    const topic    = document.getElementById('bkTopic').value;
+    const prefDate = document.getElementById('bkDate').value.trim();
+    const notes    = document.getElementById('bkNotes').value.trim();
+    const ans      = parseInt(captchaAnswer.value.trim(), 10);
+
+    if (!name || !email || !whatsapp || !notes) {
+      bookingError.textContent = 'Please fill in all required fields (Name, Email, WhatsApp, and Discussion Details).';
+      bookingError.style.display = 'block';
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      bookingError.textContent = 'Please enter a valid email address.';
+      bookingError.style.display = 'block';
+      return;
+    }
+
+    if (whatsapp.replace(/\D/g, '').length < 7) {
+      bookingError.textContent = 'Please enter a valid WhatsApp number with country code.';
+      bookingError.style.display = 'block';
+      return;
+    }
+
+    if (Number.isNaN(ans) || ans !== expectedCaptcha) {
+      bookingError.textContent = 'Incorrect CAPTCHA answer. Please solve the verification math problem and try again.';
+      bookingError.style.display = 'block';
+      generateCaptcha();
+      return;
+    }
+
+    // Build mailto fallback link for optional direct send
+    const body =
+      `New Video Call Consulting Request\n` +
+      `-----------------------------------\n` +
+      `Name: ${name}\n` +
+      `Email: ${email}\n` +
+      `WhatsApp: ${whatsapp}\n` +
+      `Topic: ${topic}\n` +
+      `Preferred Time: ${prefDate || 'Flexible'}\n\n` +
+      `Discussion Details:\n${notes}`;
+
+    bookingEmailFallback.href =
+      `mailto:support@dipomdutta.com?subject=${encodeURIComponent(`Video Call Booking: ${name} (${topic})`)}` +
+      `&body=${encodeURIComponent(body)}`;
+
+    bookingSuccessMsg.textContent =
+      `Thank you, ${name}! Your video call booking request has been received. You will be contacted shortly on WhatsApp (${whatsapp}) or Email (${email}) for the final booking confirmation.`;
+
+    bookingFormView.style.display = 'none';
+    bookingSuccessView.style.display = 'block';
+    bookingForm.reset();
+  });
+}
+
+// Auto-open booking modal if navigated from About page (?book=1)
+if (new URLSearchParams(window.location.search).get('book') === '1') {
+  openBookingModal();
+}
 
 /* ——— Footer year ——— */
 const yearEl = document.getElementById('year');

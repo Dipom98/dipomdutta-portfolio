@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Articles &amp; Blog — Dipom Dutta</title>
+  <meta name="description" content="Written articles and notes by Dipom Dutta on studying abroad in Malta, personal finance, investing, and building software." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/articles.css" />
+</head>
+<body>
+
+  <!-- ======= NAVBAR ======= -->
+  <nav class="navbar scrolled" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">Dipom<span class="logo-dot">.</span></a>
+      <ul class="nav-menu" id="navMenu">
+        <li><a href="index.html"         class="nav-link">Home</a></li>
+        <li><a href="about.html"         class="nav-link">About</a></li>
+        <li><a href="channels.html"      class="nav-link">Channels</a></li>
+        <li><a href="articles.html"      class="nav-link active">Articles</a></li>
+        <li><a href="index.html#contact" class="nav-link">Contact</a></li>
+      </ul>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ======= PAGE HERO ======= -->
+  <section class="art-hero">
+    <div class="art-hero-bg">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="grid-overlay"></div>
+    </div>
+    <div class="container art-hero-content">
+      <span class="section-tag">Written Posts</span>
+      <h1 class="art-hero-title">Articles &amp; <span class="gradient-text">Notes</span></h1>
+      <p class="art-hero-sub">Deep dives on studying abroad in Malta, finance, investing, and software I'm building.</p>
+    </div>
+  </section>
+
+  <!-- ======= ARTICLES MAIN ======= -->
+  <section class="art-main">
+    <div class="container">
+
+      <!-- Filter + Search Bar -->
+      <div class="art-controls">
+        <div class="art-filters" id="artFilters">
+          <button class="filter-btn active" data-cat="all">All Posts</button>
+          <button class="filter-btn" data-cat="abroad">Abroad Life</button>
+          <button class="filter-btn" data-cat="finance">Finance</button>
+          <button class="filter-btn" data-cat="tech">Tech &amp; Projects</button>
+        </div>
+        <div class="art-search">
+          <i class="fas fa-search"></i>
+          <input type="text" id="artSearch" placeholder="Search articles..." aria-label="Search articles" />
+        </div>
+      </div>
+
+      <!-- Articles Grid -->
+      <div class="art-grid" id="artGrid"></div>
+
+      <!-- Empty State -->
+      <div class="art-empty" id="artEmpty" style="display:none;">
+        <i class="fas fa-pen-nib"></i>
+        <h3>No matching articles found</h3>
+        <p>Try clearing your search or switching categories.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ======= ARTICLE READER MODAL ======= -->
+  <div class="art-modal-overlay" id="artModalOverlay" role="dialog" aria-modal="true" aria-labelledby="artModalTitle">
+    <div class="art-modal-box">
+      <button class="art-modal-close" id="artModalClose" aria-label="Close article">
+        <i class="fas fa-times"></i>
+      </button>
+      <div class="art-modal-header">
+        <span class="art-cat-pill" id="artModalCat"></span>
+        <h2 class="art-modal-title" id="artModalTitle"></h2>
+        <div class="art-modal-meta" id="artModalMeta"></div>
+      </div>
+      <div class="art-modal-body" id="artModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ======= FOOTER ======= -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <a href="index.html" class="footer-logo">Dipom<span class="gradient-text">.</span></a>
+        <p class="footer-tagline">IT for Business student in Malta | Finance &amp; Abroad Creator</p>
+        <div class="footer-socials">
+          <a href="https://www.youtube.com/@dipomabroad" target="_blank" rel="noopener" title="DIPOM Abroad"><i class="fab fa-youtube"></i></a>
+          <a href="https://www.youtube.com/@dipomtalks"  target="_blank" rel="noopener" title="DIPOM Talks"><i class="fab fa-youtube"></i></a>
+          <a href="https://www.instagram.com/dipom_talks/" target="_blank" rel="noopener" title="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="https://www.linkedin.com/in/dipom-dutta-759b48179/" target="_blank" rel="noopener" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+          <a href="mailto:support@dipomdutta.com" title="Email"><i class="fas fa-envelope"></i></a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; <span id="year"></span> Dipom Dutta. All rights reserved.</p>
+        <p>Made with <span class="heart">❤️</span> from Malta 🇲🇹</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/articles.js"></script>
+</body>
+</html>
