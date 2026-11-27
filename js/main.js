@@ -132,12 +132,27 @@ if (orb1 && orb2 && window.matchMedia('(hover: hover)').matches) {
   }, { passive: true });
 }
 
+/* ——— Web3Forms Config (paste your free key from https://web3forms.com) ——— */
+const WEB3FORMS_KEY = '';
+
+async function sendToWeb3Forms(payload) {
+  if (!WEB3FORMS_KEY) return { skipped: true };
+  const res = await fetch('https://api.web3forms.com/submit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ access_key: WEB3FORMS_KEY, ...payload }),
+  });
+  const data = await res.json();
+  if (!res.ok || !data.success) throw new Error(data.message || 'Submission failed');
+  return data;
+}
+
 /* ——— Contact form ——— */
 const form      = document.getElementById('contactForm');
 const submitBtn = document.getElementById('submitBtn');
 
 if (form) {
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
 
     const name    = document.getElementById('name').value.trim();
@@ -147,6 +162,32 @@ if (form) {
 
     if (!name || !email || !message) return;
 
+    const orig = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+
+    if (WEB3FORMS_KEY) {
+      submitBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Sending…';
+      try {
+        await sendToWeb3Forms({
+          subject: subject || `Portfolio Contact from ${name}`,
+          from_name: name,
+          email,
+          message,
+        });
+        submitBtn.innerHTML = '<i class="fas fa-check"></i> Message Sent!';
+        submitBtn.style.background = 'linear-gradient(135deg,#22c55e,#16a34a)';
+        form.reset();
+      } catch (err) {
+        submitBtn.innerHTML = '<i class="fas fa-exclamation-circle"></i> Failed — try email';
+      }
+      setTimeout(() => {
+        submitBtn.innerHTML = orig;
+        submitBtn.style.background = '';
+        submitBtn.disabled = false;
+      }, 3200);
+      return;
+    }
+
     const body = `Hi Dipom,\n\n${message}\n\n—\nFrom: ${name}\nEmail: ${email}`;
     const href = `mailto:support@dipomdutta.com` +
       `?subject=${encodeURIComponent(subject || `Message from ${name}`)}` +
@@ -154,10 +195,8 @@ if (form) {
 
     window.location.href = href;
 
-    const orig = submitBtn.innerHTML;
     submitBtn.innerHTML = '<i class="fas fa-check"></i> Opening your email app…';
     submitBtn.style.background = 'linear-gradient(135deg,#22c55e,#16a34a)';
-    submitBtn.disabled = true;
 
     setTimeout(() => {
       submitBtn.innerHTML = orig;
@@ -225,7 +264,8 @@ if (bookingOverlay) {
 }
 
 if (bookingForm) {
-  bookingForm.addEventListener('submit', (e) => {
+  const bookingSubmitBtn = document.getElementById('bookingSubmit');
+  bookingForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     bookingError.style.display = 'none';
 
@@ -263,6 +303,31 @@ if (bookingForm) {
       bookingError.style.display = 'block';
       generateCaptcha();
       return;
+    }
+
+    const origBtnHtml = bookingSubmitBtn.innerHTML;
+    if (WEB3FORMS_KEY) {
+      bookingSubmitBtn.disabled = true;
+      bookingSubmitBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Submitting…';
+      try {
+        await sendToWeb3Forms({
+          subject: `New Video Call Booking: ${name} (${topic})`,
+          from_name: name,
+          email,
+          whatsapp,
+          topic,
+          preferred_time: prefDate || 'Flexible',
+          message: notes,
+        });
+      } catch (err) {
+        bookingError.textContent = 'Could not send booking right now. Please try again or email support@dipomdutta.com.';
+        bookingError.style.display = 'block';
+        bookingSubmitBtn.disabled = false;
+        bookingSubmitBtn.innerHTML = origBtnHtml;
+        return;
+      }
+      bookingSubmitBtn.disabled = false;
+      bookingSubmitBtn.innerHTML = origBtnHtml;
     }
 
     // Build mailto fallback link for optional direct send
