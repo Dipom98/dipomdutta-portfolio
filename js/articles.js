@@ -13,7 +13,7 @@ const ARTICLES = [
     title: 'Moving to Malta as an International Student: What Nobody Tells You',
     date: 'Nov 2026',
     readTime: '5 min read',
-    excerpt: 'Beyond the sunny Mediterranean photos — here is the honest reality of rent, paperwork, part-time work, and settling into student life in Malta.',
+    excerpt: 'Beyond the sunny Mediterranean photos, here is the honest reality of rent, paperwork, part-time work, and settling into student life in Malta.',
     content: [
       'When people hear you are moving to Malta to study, they immediately picture blue lagoons, historic streets, and year-round sunshine. While all of that is real, the first few months as an international student come with a steep learning curve.',
       '<h3>1. Housing &amp; Cost of Living</h3>',
@@ -37,7 +37,7 @@ const ARTICLES = [
       '<h3>Start With Consistency, Not Big Capital</h3>',
       'Whether you are looking at index funds, mutual funds, or individual stocks, learning how compounding and risk management work early gives you a massive head start.',
       '<h3>Build Skills That Create Cash Flow</h3>',
-      'Investing multiplies money, but skills and side hustles generate it. On DIPOM Talks, I break down both sides — growing your income and making your money work for you.'
+      'Investing multiplies money, but skills and side hustles generate it. On DIPOM Talks, I break down both sides: growing your income and making your money work for you.'
     ]
   },
   {
