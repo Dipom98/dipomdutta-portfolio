@@ -917,3 +917,39 @@ button{ cursor:pointer; border:none; background:none; font-family:inherit; }
   .booking-modal{ padding:24px 20px; }
   .captcha-input-wrap, .captcha-input-wrap input{ width:100%; }
 }
+
+/* ============================================================
+   MOBILE PERFORMANCE & TOUCH UX POLISH
+   ============================================================ */
+html, body{ overflow-x:hidden; max-width:100%; }
+
+@media(max-width:768px){
+  /* Lighter GPU paint on mobile */
+  .orb{ filter:blur(55px); animation:none; opacity:.12; }
+  .orb-1{ width:280px; height:280px; }
+  .orb-2{ width:240px; height:240px; }
+  .orb-3{ display:none; }
+  .image-ring{ animation:none; }
+  .scroll-indicator{ display:none; }
+
+  /* Prevent iOS Safari zoom on input focus (requires >=16px) */
+  input, select, textarea{ font-size:16px !important; }
+
+  /* Comfortable >=44px touch targets */
+  .btn, .nav-toggle, .social-link, .booking-close, .modal-close, .art-modal-close{
+    min-height:44px;
+    min-width:44px;
+  }
+  .hero-content{ padding-bottom:56px; }
+  .contact-form-wrap{ padding:22px 18px; }
+  .channel-card, .project-card{ padding:24px 20px; }
+}
+
+@media(prefers-reduced-motion:reduce){
+  *, *::before, *::after{
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+    scroll-behavior:auto !important;
+  }
+}
