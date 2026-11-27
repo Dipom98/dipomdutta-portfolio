@@ -20,3 +20,6 @@ npm-debug.log*
 
 # Logs
 *.log
+
+# Live portal runtime data (stored on server, never overwritten by git)
+data/*.json

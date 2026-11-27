@@ -1,0 +1,383 @@
+<?php
+/**
+ * Dipom Dutta Portfolio — Admin & Data API
+ * Runs on Hostinger PHP 8.x. Stores data in ../data/ (protected by .htaccess).
+ */
+
+declare(strict_types=1);
+
+session_set_cookie_params([
+    'lifetime' => 86400 * 7,
+    'path'     => '/',
+    'httponly' => true,
+    'samesite' => 'Lax',
+]);
+session_start();
+
+header('Content-Type: application/json; charset=utf-8');
+
+const DATA_DIR      = __DIR__ . '/../data';
+const AUTH_FILE     = DATA_DIR . '/auth.json';
+const ARTICLES_FILE = DATA_DIR . '/articles.json';
+const BOOKINGS_FILE = DATA_DIR . '/bookings.json';
+
+// Default credentials: username "dipom", bcrypt hash only (no plaintext in repo)
+const DEFAULT_USERNAME = 'dipom';
+const DEFAULT_HASH     = '$2y$12$FXDfk9rzckzGXLwmnX3bmOTJNAyAcHZLJp0gspgP8gIYChby7fltS';
+
+function respond(array $data, int $status = 200): void {
+    http_response_code($status);
+    echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
+function readJsonInput(): array {
+    $raw = file_get_contents('php://input');
+    if (!$raw) return [];
+    $decoded = json_decode($raw, true);
+    return is_array($decoded) ? $decoded : [];
+}
+
+function ensureStorage(): void {
+    if (!is_dir(DATA_DIR)) {
+        mkdir(DATA_DIR, 0755, true);
+    }
+
+    if (!file_exists(AUTH_FILE)) {
+        file_put_contents(AUTH_FILE, json_encode([
+            'username'     => DEFAULT_USERNAME,
+            'passwordHash' => DEFAULT_HASH,
+        ], JSON_PRETTY_PRINT), LOCK_EX);
+    }
+
+    if (!file_exists(BOOKINGS_FILE)) {
+        file_put_contents(BOOKINGS_FILE, json_encode([], JSON_PRETTY_PRINT), LOCK_EX);
+    }
+
+    if (!file_exists(ARTICLES_FILE)) {
+        $seedArticles = [
+            [
+                'id'            => 'moving-to-malta-reality',
+                'category'      => 'abroad',
+                'categoryLabel' => 'Abroad Life',
+                'title'         => 'Moving to Malta as an International Student: What Nobody Tells You',
+                'date'          => 'Nov 2026',
+                'readTime'      => '5 min read',
+                'excerpt'       => 'Beyond the sunny Mediterranean photos, here is the honest reality of rent, paperwork, part-time work, and settling into student life in Malta.',
+                'content'       => [
+                    'When people hear you are moving to Malta to study, they immediately picture blue lagoons, historic streets, and year-round sunshine. While all of that is real, the first few months as an international student come with a steep learning curve.',
+                    '<h3>1. Housing &amp; Cost of Living</h3>',
+                    'Finding a good room near your college or workplace takes patience. Shared apartments are the norm for students, and budgeting properly for rent, groceries, and transport in your first 90 days makes a huge difference.',
+                    '<h3>2. Paperwork &amp; Patience</h3>',
+                    'Whether it is residence permits, bank accounts, or local registrations, European bureaucracy moves at its own pace. Keeping every document organized from day one saves weeks of stress.',
+                    '<h3>3. Why I Document Everything on DIPOM Abroad</h3>',
+                    'I started DIPOM Abroad so future students from India and elsewhere do not have to guess what the real process looks like. If you are planning your move, check out the channel or book a 1-on-1 call from the home page.'
+                ],
+                'updatedAt'     => date('c'),
+            ],
+            [
+                'id'            => 'student-investing-mindset',
+                'category'      => 'finance',
+                'categoryLabel' => 'Finance',
+                'title'         => 'How to Think About Money &amp; Investing in Your 20s',
+                'date'          => 'Nov 2026',
+                'readTime'      => '4 min read',
+                'excerpt'       => 'You do not need a massive salary to start building financial discipline. Here is how I approach stocks, mutual funds, and side hustles.',
+                'content'       => [
+                    'Most students wait until they land their "first big job" to start learning about money. The problem is that financial habits are built long before your income grows.',
+                    '<h3>Start With Consistency, Not Big Capital</h3>',
+                    'Whether you are looking at index funds, mutual funds, or individual stocks, learning how compounding and risk management work early gives you a massive head start.',
+                    '<h3>Build Skills That Create Cash Flow</h3>',
+                    'Investing multiplies money, but skills and side hustles generate it. On DIPOM Talks, I break down both sides: growing your income and making your money work for you.'
+                ],
+                'updatedAt'     => date('c'),
+            ],
+            [
+                'id'            => 'building-type-zero',
+                'category'      => 'tech',
+                'categoryLabel' => 'Tech & Projects',
+                'title'         => 'Why I Am Building Type Zero as a Local-First Voice App',
+                'date'          => 'Nov 2026',
+                'readTime'      => '4 min read',
+                'excerpt'       => 'Most modern dictation and meeting-note apps lock you into monthly cloud subscriptions. Here is why I wanted something fast and local.',
+                'content'       => [
+                    'As a student and creator, I take a lot of notes, outline video scripts, and sit through lectures and meetings. Most voice-to-text tools send everything to the cloud and charge recurring fees.',
+                    '<h3>Local Speed &amp; Privacy</h3>',
+                    'With Type Zero, the goal is simple: fast desktop dictation, voice cloning, and meeting notes that run locally on your machine.',
+                    '<h3>Currently in Testing</h3>',
+                    'Right now Type Zero is in active testing while I refine accuracy and performance alongside my studies at Global College Malta.'
+                ],
+                'updatedAt'     => date('c'),
+            ],
+        ];
+        file_put_contents(ARTICLES_FILE, json_encode($seedArticles, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
+    }
+}
+
+function loadJsonFile(string $path): array {
+    if (!file_exists($path)) return [];
+    $data = json_decode((string) file_get_contents($path), true);
+    return is_array($data) ? $data : [];
+}
+
+function saveJsonFile(string $path, array $data): void {
+    file_put_contents($path, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
+}
+
+function isAuthenticated(): bool {
+    return !empty($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'] === true;
+}
+
+function requireAuth(): void {
+    if (!isAuthenticated()) {
+        respond(['error' => 'Unauthorized'], 401);
+    }
+}
+
+function categoryLabelFor(string $cat): string {
+    return match ($cat) {
+        'abroad'  => 'Abroad Life',
+        'finance' => 'Finance',
+        'tech'    => 'Tech & Projects',
+        default   => 'General',
+    };
+}
+
+ensureStorage();
+
+$action = $_GET['action'] ?? '';
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+
+switch ($action) {
+    /* ——— PUBLIC: List articles ——— */
+    case 'articles':
+        $articles = loadJsonFile(ARTICLES_FILE);
+        respond(['articles' => $articles]);
+
+    /* ——— PUBLIC: Submit consulting booking ——— */
+    case 'book':
+        if ($method !== 'POST') respond(['error' => 'Method not allowed'], 405);
+        $in = readJsonInput();
+
+        $name     = trim((string) ($in['name'] ?? ''));
+        $email    = trim((string) ($in['email'] ?? ''));
+        $whatsapp = trim((string) ($in['whatsapp'] ?? ''));
+        $topic    = trim((string) ($in['topic'] ?? 'General'));
+        $prefTime = trim((string) ($in['preferredTime'] ?? 'Flexible'));
+        $notes    = trim((string) ($in['notes'] ?? ''));
+
+        if ($name === '' || $email === '' || $whatsapp === '' || $notes === '') {
+            respond(['error' => 'Missing required booking fields'], 400);
+        }
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            respond(['error' => 'Invalid email address'], 400);
+        }
+
+        $bookings = loadJsonFile(BOOKINGS_FILE);
+        $newBooking = [
+            'id'            => 'bk_' . bin2hex(random_bytes(5)),
+            'name'          => $name,
+            'email'         => $email,
+            'whatsapp'      => $whatsapp,
+            'topic'         => $topic,
+            'preferredTime' => $prefTime !== '' ? $prefTime : 'Flexible',
+            'notes'         => $notes,
+            'status'        => 'Pending',
+            'adminNote'     => '',
+            'createdAt'     => date('c'),
+        ];
+        array_unshift($bookings, $newBooking);
+        saveJsonFile(BOOKINGS_FILE, $bookings);
+
+        respond(['success' => true, 'booking' => $newBooking]);
+
+    /* ——— AUTH: Check session ——— */
+    case 'me':
+        $auth = loadJsonFile(AUTH_FILE);
+        respond([
+            'authenticated' => isAuthenticated(),
+            'username'      => isAuthenticated() ? ($auth['username'] ?? DEFAULT_USERNAME) : null,
+        ]);
+
+    /* ——— AUTH: Login ——— */
+    case 'login':
+        if ($method !== 'POST') respond(['error' => 'Method not allowed'], 405);
+        $in = readJsonInput();
+        $username = trim((string) ($in['username'] ?? ''));
+        $password = (string) ($in['password'] ?? '');
+
+        $auth = loadJsonFile(AUTH_FILE);
+        $validUser = ($username === ($auth['username'] ?? DEFAULT_USERNAME));
+        $validPass = password_verify($password, (string) ($auth['passwordHash'] ?? DEFAULT_HASH));
+
+        if (!$validUser || !$validPass) {
+            respond(['error' => 'Invalid Admin ID or Password'], 401);
+        }
+
+        session_regenerate_id(true);
+        $_SESSION['admin_logged_in'] = true;
+        respond(['success' => true, 'username' => $username]);
+
+    /* ——— AUTH: Logout ——— */
+    case 'logout':
+        $_SESSION = [];
+        session_destroy();
+        respond(['success' => true]);
+
+    /* ——— ADMIN: Change Password ——— */
+    case 'change_password':
+        requireAuth();
+        if ($method !== 'POST') respond(['error' => 'Method not allowed'], 405);
+        $in = readJsonInput();
+        $current = (string) ($in['currentPassword'] ?? '');
+        $next    = (string) ($in['newPassword'] ?? '');
+
+        if (strlen($next) < 8) {
+            respond(['error' => 'New password must be at least 8 characters'], 400);
+        }
+
+        $auth = loadJsonFile(AUTH_FILE);
+        if (!password_verify($current, (string) ($auth['passwordHash'] ?? ''))) {
+            respond(['error' => 'Current password is incorrect'], 400);
+        }
+
+        $auth['passwordHash'] = password_hash($next, PASSWORD_BCRYPT);
+        saveJsonFile(AUTH_FILE, $auth);
+        respond(['success' => true]);
+
+    /* ——— ADMIN: List Bookings ——— */
+    case 'bookings':
+        requireAuth();
+        $bookings = loadJsonFile(BOOKINGS_FILE);
+        respond(['bookings' => $bookings]);
+
+    /* ——— ADMIN: Update Booking Status & Note ——— */
+    case 'update_booking':
+        requireAuth();
+        if ($method !== 'POST') respond(['error' => 'Method not allowed'], 405);
+        $in = readJsonInput();
+        $id        = trim((string) ($in['id'] ?? ''));
+        $status    = trim((string) ($in['status'] ?? 'Pending'));
+        $adminNote = trim((string) ($in['adminNote'] ?? ''));
+
+        $allowedStatuses = ['Pending', 'Confirmed', 'Completed', 'Cancelled'];
+        if (!in_array($status, $allowedStatuses, true)) {
+            respond(['error' => 'Invalid booking status'], 400);
+        }
+
+        $bookings = loadJsonFile(BOOKINGS_FILE);
+        $found = false;
+        foreach ($bookings as &$bk) {
+            if (($bk['id'] ?? '') === $id) {
+                $bk['status']    = $status;
+                $bk['adminNote'] = $adminNote;
+                $bk['updatedAt'] = date('c');
+                $found = true;
+                break;
+            }
+        }
+        unset($bk);
+
+        if (!$found) respond(['error' => 'Booking not found'], 404);
+        saveJsonFile(BOOKINGS_FILE, $bookings);
+        respond(['success' => true]);
+
+    /* ——— ADMIN: Delete Booking ——— */
+    case 'delete_booking':
+        requireAuth();
+        if ($method !== 'POST') respond(['error' => 'Method not allowed'], 405);
+        $in = readJsonInput();
+        $id = trim((string) ($in['id'] ?? ''));
+
+        $bookings = array_values(array_filter(
+            loadJsonFile(BOOKINGS_FILE),
+            fn($bk) => ($bk['id'] ?? '') !== $id
+        ));
+        saveJsonFile(BOOKINGS_FILE, $bookings);
+        respond(['success' => true]);
+
+    /* ——— ADMIN: Create or Update Article ——— */
+    case 'save_article':
+        requireAuth();
+        if ($method !== 'POST') respond(['error' => 'Method not allowed'], 405);
+        $in = readJsonInput();
+
+        $id       = trim((string) ($in['id'] ?? ''));
+        $title    = trim((string) ($in['title'] ?? ''));
+        $category = trim((string) ($in['category'] ?? 'abroad'));
+        $date     = trim((string) ($in['date'] ?? date('M Y')));
+        $readTime = trim((string) ($in['readTime'] ?? '4 min read'));
+        $excerpt  = trim((string) ($in['excerpt'] ?? ''));
+        $content  = $in['content'] ?? [];
+
+        if ($title === '' || $excerpt === '' || empty($content)) {
+            respond(['error' => 'Title, excerpt, and content are required'], 400);
+        }
+
+        if (!is_array($content)) {
+            $content = array_values(array_filter(
+                array_map('trim', preg_split('/\r?\n\r?\n/', (string) $content)),
+                fn($p) => $p !== ''
+            ));
+        }
+
+        $articles = loadJsonFile(ARTICLES_FILE);
+        $catLabel = categoryLabelFor($category);
+
+        if ($id === '') {
+            $slug = strtolower(trim((string) preg_replace('/[^a-zA-Z0-9]+/', '-', $title), '-'));
+            $id = ($slug !== '' ? $slug : 'post') . '-' . substr(bin2hex(random_bytes(3)), 0, 4);
+            $newArticle = [
+                'id'            => $id,
+                'category'      => $category,
+                'categoryLabel' => $catLabel,
+                'title'         => $title,
+                'date'          => $date,
+                'readTime'      => $readTime,
+                'excerpt'       => $excerpt,
+                'content'       => $content,
+                'updatedAt'     => date('c'),
+            ];
+            array_unshift($articles, $newArticle);
+            saveJsonFile(ARTICLES_FILE, $articles);
+            respond(['success' => true, 'article' => $newArticle]);
+        }
+
+        $updated = null;
+        foreach ($articles as &$art) {
+            if (($art['id'] ?? '') === $id) {
+                $art['category']      = $category;
+                $art['categoryLabel'] = $catLabel;
+                $art['title']         = $title;
+                $art['date']          = $date;
+                $art['readTime']      = $readTime;
+                $art['excerpt']       = $excerpt;
+                $art['content']       = $content;
+                $art['updatedAt']     = date('c');
+                $updated = $art;
+                break;
+            }
+        }
+        unset($art);
+
+        if ($updated === null) respond(['error' => 'Article not found'], 404);
+        saveJsonFile(ARTICLES_FILE, $articles);
+        respond(['success' => true, 'article' => $updated]);
+
+    /* ——— ADMIN: Delete Article ——— */
+    case 'delete_article':
+        requireAuth();
+        if ($method !== 'POST') respond(['error' => 'Method not allowed'], 405);
+        $in = readJsonInput();
+        $id = trim((string) ($in['id'] ?? ''));
+
+        $articles = array_values(array_filter(
+            loadJsonFile(ARTICLES_FILE),
+            fn($art) => ($art['id'] ?? '') !== $id
+        ));
+        saveJsonFile(ARTICLES_FILE, $articles);
+        respond(['success' => true]);
+
+    default:
+        respond(['error' => 'Unknown action'], 400);
+}

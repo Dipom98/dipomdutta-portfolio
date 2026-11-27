@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin Portal | Dipom Dutta</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+
+  <!-- ======= LOGIN VIEW ======= -->
+  <main class="admin-login-wrap" id="loginView">
+    <div class="login-card">
+      <div class="login-brand">Dipom<span class="gradient-text">.</span> <span class="admin-pill">Admin</span></div>
+      <h1>Admin Portal</h1>
+      <p class="login-sub">Sign in to manage consulting bookings and articles on dipomdutta.com.</p>
+
+      <form id="loginForm" class="login-form">
+        <div class="form-group">
+          <label for="loginUser">Admin ID</label>
+          <input type="text" id="loginUser" placeholder="Enter admin ID" required autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="loginPass">Password</label>
+          <input type="password" id="loginPass" placeholder="Enter password" required autocomplete="current-password" />
+        </div>
+        <div class="admin-error" id="loginError" style="display:none;"></div>
+        <button type="submit" class="btn btn-primary btn-full" id="loginBtn">
+          <i class="fas fa-lock-open"></i> Sign In
+        </button>
+      </form>
+
+      <a href="index.html" class="back-home"><i class="fas fa-arrow-left"></i> Back to dipomdutta.com</a>
+    </div>
+  </main>
+
+  <!-- ======= DASHBOARD VIEW ======= -->
+  <div class="admin-app" id="dashboardView" style="display:none;">
+    <header class="admin-topbar">
+      <div class="container admin-topbar-inner">
+        <div class="admin-brand-row">
+          <a href="index.html" class="nav-logo">Dipom<span class="logo-dot">.</span></a>
+          <span class="admin-pill">Admin Portal</span>
+        </div>
+        <div class="admin-top-actions">
+          <a href="articles.html" target="_blank" class="top-btn"><i class="fas fa-external-link-alt"></i> View Site</a>
+          <button type="button" id="openPassModalBtn" class="top-btn"><i class="fas fa-key"></i> Password</button>
+          <button type="button" id="logoutBtn" class="top-btn top-btn-danger"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="container admin-content">
+      <!-- Stats -->
+      <div class="admin-stats">
+        <div class="a-stat">
+          <span class="a-stat-label">Total Bookings</span>
+          <strong id="statTotalBookings">0</strong>
+        </div>
+        <div class="a-stat">
+          <span class="a-stat-label">Pending</span>
+          <strong id="statPendingBookings" class="text-amber">0</strong>
+        </div>
+        <div class="a-stat">
+          <span class="a-stat-label">Confirmed</span>
+          <strong id="statConfirmedBookings" class="text-green">0</strong>
+        </div>
+        <div class="a-stat">
+          <span class="a-stat-label">Articles</span>
+          <strong id="statTotalArticles" class="text-purple">0</strong>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="admin-tabs">
+        <button type="button" class="a-tab active" data-tab="bookings">
+          <i class="fas fa-calendar-check"></i> Consulting Bookings
+        </button>
+        <button type="button" class="a-tab" data-tab="articles">
+          <i class="fas fa-pen-nib"></i> Articles &amp; Blog
+        </button>
+      </div>
+
+      <!-- TAB 1: BOOKINGS -->
+      <section id="tabBookings" class="admin-panel">
+        <div class="panel-toolbar">
+          <div class="status-filters" id="bookingFilters">
+            <button type="button" class="filter-chip active" data-status="all">All</button>
+            <button type="button" class="filter-chip" data-status="Pending">Pending</button>
+            <button type="button" class="filter-chip" data-status="Confirmed">Confirmed</button>
+            <button type="button" class="filter-chip" data-status="Completed">Completed</button>
+            <button type="button" class="filter-chip" data-status="Cancelled">Cancelled</button>
+          </div>
+          <button type="button" id="refreshBookingsBtn" class="top-btn"><i class="fas fa-sync-alt"></i> Refresh</button>
+        </div>
+
+        <div id="bookingsList" class="bookings-list"></div>
+      </section>
+
+      <!-- TAB 2: ARTICLES -->
+      <section id="tabArticles" class="admin-panel" style="display:none;">
+        <div class="panel-toolbar">
+          <h2>Manage Articles</h2>
+          <button type="button" id="newArticleBtn" class="btn btn-primary">
+            <i class="fas fa-plus"></i> New Article
+          </button>
+        </div>
+
+        <div id="adminArticlesList" class="admin-articles-list"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ======= ARTICLE EDITOR MODAL ======= -->
+  <div class="admin-modal-overlay" id="articleModal" role="dialog" aria-modal="true">
+    <div class="admin-modal-box">
+      <button type="button" class="booking-close" id="closeArticleModal"><i class="fas fa-times"></i></button>
+      <h2 id="articleModalHeading">New Article</h2>
+
+      <form id="articleForm" class="admin-form">
+        <input type="hidden" id="artId" />
+        <div class="form-group">
+          <label for="artTitle">Article Title *</label>
+          <input type="text" id="artTitle" placeholder="Enter article title" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="artCategory">Category *</label>
+            <select id="artCategory">
+              <option value="abroad">Abroad Life</option>
+              <option value="finance">Finance</option>
+              <option value="tech">Tech &amp; Projects</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="artDate">Display Date</label>
+            <input type="text" id="artDate" placeholder="e.g. Nov 2026" />
+          </div>
+          <div class="form-group">
+            <label for="artReadTime">Read Time</label>
+            <input type="text" id="artReadTime" placeholder="e.g. 5 min read" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="artExcerpt">Short Excerpt (shown on card) *</label>
+          <textarea id="artExcerpt" rows="2" placeholder="1-2 sentence summary..." required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="artContent">Article Content * <span class="hint">(Separate paragraphs with a blank line. Start a line with <code>## </code> for a subheading.)</span></label>
+          <textarea id="artContent" rows="10" placeholder="Write your article here..." required></textarea>
+        </div>
+        <div class="admin-error" id="articleError" style="display:none;"></div>
+        <div class="modal-actions">
+          <button type="button" id="cancelArticleBtn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" id="saveArticleBtn" class="btn btn-primary"><i class="fas fa-save"></i> Save &amp; Publish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======= CHANGE PASSWORD MODAL ======= -->
+  <div class="admin-modal-overlay" id="passModal" role="dialog" aria-modal="true">
+    <div class="admin-modal-box admin-modal-sm">
+      <button type="button" class="booking-close" id="closePassModal"><i class="fas fa-times"></i></button>
+      <h2>Change Admin Password</h2>
+      <form id="passForm" class="admin-form">
+        <div class="form-group">
+          <label for="curPass">Current Password *</label>
+          <input type="password" id="curPass" required />
+        </div>
+        <div class="form-group">
+          <label for="newPass">New Password (min 8 chars) *</label>
+          <input type="password" id="newPass" minlength="8" required />
+        </div>
+        <div class="admin-error" id="passError" style="display:none;"></div>
+        <div class="admin-success" id="passSuccess" style="display:none;"></div>
+        <button type="submit" class="btn btn-primary btn-full">Update Password</button>
+      </form>
+    </div>
+  </div>
+
+  <script defer src="js/admin.js"></script>
+</body>
+</html>

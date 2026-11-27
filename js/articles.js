@@ -58,6 +58,8 @@ const ARTICLES = [
   }
 ];
 
+let articlesData = [...ARTICLES];
+
 /* ——— DOM ——— */
 const artGrid         = document.getElementById('artGrid');
 const artEmpty        = document.getElementById('artEmpty');
@@ -99,7 +101,7 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
 /* ——— Render Articles ——— */
 function renderArticles() {
   const q = currentQuery.trim().toLowerCase();
-  const filtered = ARTICLES.filter(a => {
+  const filtered = articlesData.filter(a => {
     const matchesCat = currentCat === 'all' || a.category === currentCat;
     const matchesSearch = !q ||
       a.title.toLowerCase().includes(q) ||
@@ -132,7 +134,7 @@ function renderArticles() {
 
   artGrid.querySelectorAll('.art-card').forEach(card => {
     card.addEventListener('click', () => {
-      const article = ARTICLES.find(item => item.id === card.dataset.id);
+      const article = articlesData.find(item => item.id === card.dataset.id);
       if (article) openArticle(article);
     });
   });
@@ -162,13 +164,43 @@ filterBtns.forEach(btn => {
     filterBtns.forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     currentCat = btn.dataset.cat;
-    renderArticles();
+    async function loadArticles() {
+  renderArticles();
+  try {
+    const res = await fetch('api/portal.php?action=articles', { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (Array.isArray(data.articles)) {
+      articlesData = data.articles;
+      renderArticles();
+    }
+  } catch (_) {
+    // Static fallback if PHP is not running (e.g. GitHub Pages)
+  }
+}
+
+loadArticles();
   });
 });
 
 artSearch.addEventListener('input', (e) => {
   currentQuery = e.target.value;
+  async function loadArticles() {
   renderArticles();
+  try {
+    const res = await fetch('api/portal.php?action=articles', { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (Array.isArray(data.articles)) {
+      articlesData = data.articles;
+      renderArticles();
+    }
+  } catch (_) {
+    // Static fallback if PHP is not running (e.g. GitHub Pages)
+  }
+}
+
+loadArticles();
 });
 
 modalClose.addEventListener('click', closeArticle);
@@ -179,4 +211,19 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && modalOverlay.classList.contains('open')) closeArticle();
 });
 
-renderArticles();
+async function loadArticles() {
+  renderArticles();
+  try {
+    const res = await fetch('api/portal.php?action=articles', { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (Array.isArray(data.articles)) {
+      articlesData = data.articles;
+      renderArticles();
+    }
+  } catch (_) {
+    // Static fallback if PHP is not running (e.g. GitHub Pages)
+  }
+}
+
+loadArticles();

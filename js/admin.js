@@ -1,0 +1,366 @@
+/* ============================================================
+   ADMIN PORTAL JS — admin.js
+   ============================================================ */
+
+'use strict';
+
+const API = 'api/portal.php';
+
+let allBookings = [];
+let allArticles = [];
+let activeBookingFilter = 'all';
+
+/* ——— Elements ——— */
+const loginView     = document.getElementById('loginView');
+const dashboardView = document.getElementById('dashboardView');
+const loginForm     = document.getElementById('loginForm');
+const loginError    = document.getElementById('loginError');
+const logoutBtn     = document.getElementById('logoutBtn');
+
+const bookingsList      = document.getElementById('bookingsList');
+const adminArticlesList = document.getElementById('adminArticlesList');
+const tabBookings       = document.getElementById('tabBookings');
+const tabArticles       = document.getElementById('tabArticles');
+
+const articleModal        = document.getElementById('articleModal');
+const articleModalHeading = document.getElementById('articleModalHeading');
+const articleForm         = document.getElementById('articleForm');
+const articleError        = document.getElementById('articleError');
+
+const passModal   = document.getElementById('passModal');
+const passForm    = document.getElementById('passForm');
+const passError   = document.getElementById('passError');
+const passSuccess = document.getElementById('passSuccess');
+
+async function apiCall(action, method = 'GET', body = null) {
+  const opts = { method, credentials: 'same-origin', headers: {} };
+  if (body) {
+    opts.headers['Content-Type'] = 'application/json';
+    opts.body = JSON.stringify(body);
+  }
+  const res = await fetch(`${API}?action=${encodeURIComponent(action)}`, opts);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+
+function esc(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/* ——— Auth Check ——— */
+async function checkSession() {
+  try {
+    const me = await apiCall('me');
+    if (me.authenticated) {
+      showDashboard();
+    } else {
+      showLogin();
+    }
+  } catch (err) {
+    loginError.textContent = 'Admin backend requires PHP hosting (live on dipomdutta.com).';
+    loginError.style.display = 'block';
+    showLogin();
+  }
+}
+
+function showLogin() {
+  loginView.style.display = 'flex';
+  dashboardView.style.display = 'none';
+}
+
+async function showDashboard() {
+  loginView.style.display = 'none';
+  dashboardView.style.display = 'block';
+  await Promise.all([loadBookings(), loadArticles()]);
+}
+
+/* ——— Login / Logout ——— */
+loginForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  loginError.style.display = 'none';
+  const username = document.getElementById('loginUser').value.trim();
+  const password = document.getElementById('loginPass').value;
+
+  try {
+    await apiCall('login', 'POST', { username, password });
+    loginForm.reset();
+    await showDashboard();
+  } catch (err) {
+    loginError.textContent = err.message || 'Invalid credentials';
+    loginError.style.display = 'block';
+  }
+});
+
+logoutBtn.addEventListener('click', async () => {
+  await apiCall('logout', 'POST');
+  showLogin();
+});
+
+/* ——— Tabs ——— */
+document.querySelectorAll('.a-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.a-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    const isBookings = tab.dataset.tab === 'bookings';
+    tabBookings.style.display = isBookings ? 'block' : 'none';
+    tabArticles.style.display = isBookings ? 'none' : 'block';
+  });
+});
+
+/* ——— Bookings ——— */
+async function loadBookings() {
+  const data = await apiCall('bookings');
+  allBookings = data.bookings || [];
+  updateStats();
+  renderBookings();
+}
+
+function updateStats() {
+  document.getElementById('statTotalBookings').textContent = allBookings.length;
+  document.getElementById('statPendingBookings').textContent =
+    allBookings.filter(b => b.status === 'Pending').length;
+  document.getElementById('statConfirmedBookings').textContent =
+    allBookings.filter(b => b.status === 'Confirmed').length;
+  document.getElementById('statTotalArticles').textContent = allArticles.length;
+}
+
+function renderBookings() {
+  const list = activeBookingFilter === 'all'
+    ? allBookings
+    : allBookings.filter(b => b.status === activeBookingFilter);
+
+  if (!list.length) {
+    bookingsList.innerHTML = `<div class="empty-box">No bookings in this view yet.</div>`;
+    return;
+  }
+
+  bookingsList.innerHTML = list.map(b => {
+    const waDigits = String(b.whatsapp || '').replace(/\D/g, '');
+    const waLink = waDigits ? `https://wa.me/${waDigits}` : '#';
+    const created = b.createdAt ? new Date(b.createdAt).toLocaleString() : '';
+
+    return `
+      <div class="bk-card" data-id="${esc(b.id)}">
+        <div class="bk-top">
+          <div>
+            <div class="bk-name">${esc(b.name)}</div>
+            <div class="bk-meta">
+              <span><i class="fas fa-envelope"></i> <a href="mailto:${esc(b.email)}">${esc(b.email)}</a></span>
+              <span><i class="fab fa-whatsapp"></i> <a href="${waLink}" target="_blank" rel="noopener">${esc(b.whatsapp)}</a></span>
+              <span><i class="fas fa-tag"></i> ${esc(b.topic)}</span>
+              <span><i class="far fa-clock"></i> Preferred: ${esc(b.preferredTime)}</span>
+              ${created ? `<span><i class="far fa-calendar"></i> ${esc(created)}</span>` : ''}
+            </div>
+          </div>
+          <span class="bk-status-badge st-${esc(b.status)}">${esc(b.status)}</span>
+        </div>
+
+        <div class="bk-details">
+          <strong>Discussion Details:</strong> ${esc(b.notes)}
+        </div>
+
+        <div class="bk-controls">
+          <div class="form-group">
+            <label>Booking Status</label>
+            <select class="bk-status-select">
+              ${['Pending', 'Confirmed', 'Completed', 'Cancelled'].map(st =>
+                `<option value="${st}" ${b.status === st ? 'selected' : ''}>${st}</option>`
+              ).join('')}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Admin Note</label>
+            <input type="text" class="bk-note-input" value="${esc(b.adminNote || '')}" placeholder="Add private note (e.g. Sent Zoom link for Sat 5pm)" />
+          </div>
+          <div class="bk-actions">
+            <button type="button" class="btn btn-primary btn-sm bk-save-btn"><i class="fas fa-save"></i> Save</button>
+            <button type="button" class="btn-danger-icon bk-del-btn" title="Delete booking"><i class="fas fa-trash"></i></button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  bookingsList.querySelectorAll('.bk-card').forEach(card => {
+    const id = card.dataset.id;
+    const saveBtn = card.querySelector('.bk-save-btn');
+    const delBtn  = card.querySelector('.bk-del-btn');
+
+    saveBtn.addEventListener('click', async () => {
+      const status    = card.querySelector('.bk-status-select').value;
+      const adminNote = card.querySelector('.bk-note-input').value.trim();
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i>';
+      try {
+        await apiCall('update_booking', 'POST', { id, status, adminNote });
+        await loadBookings();
+      } catch (err) {
+        alert(err.message);
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = '<i class="fas fa-save"></i> Save';
+      }
+    });
+
+    delBtn.addEventListener('click', async () => {
+      if (!confirm('Delete this booking permanently?')) return;
+      await apiCall('delete_booking', 'POST', { id });
+      await loadBookings();
+    });
+  });
+}
+
+document.querySelectorAll('#bookingFilters .filter-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('#bookingFilters .filter-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    activeBookingFilter = chip.dataset.status;
+    renderBookings();
+  });
+});
+
+document.getElementById('refreshBookingsBtn').addEventListener('click', loadBookings);
+
+/* ——— Articles ——— */
+async function loadArticles() {
+  const data = await apiCall('articles');
+  allArticles = data.articles || [];
+  updateStats();
+  renderAdminArticles();
+}
+
+function renderAdminArticles() {
+  if (!allArticles.length) {
+    adminArticlesList.innerHTML = `<div class="empty-box">No articles yet. Click "New Article" to write your first post.</div>`;
+    return;
+  }
+
+  adminArticlesList.innerHTML = allArticles.map(a => `
+    <article class="a-art-card" data-id="${esc(a.id)}">
+      <div class="a-art-head">
+        <span class="admin-pill">${esc(a.categoryLabel || a.category)}</span>
+        <span style="font-size:.78rem;color:var(--text-3);">${esc(a.date)} • ${esc(a.readTime)}</span>
+      </div>
+      <h3>${esc(a.title)}</h3>
+      <p>${esc(a.excerpt)}</p>
+      <div class="a-art-actions">
+        <button type="button" class="btn btn-secondary btn-sm art-edit-btn"><i class="fas fa-edit"></i> Edit</button>
+        <button type="button" class="btn-danger-icon art-del-btn" title="Delete article"><i class="fas fa-trash"></i></button>
+      </div>
+    </article>
+  `).join('');
+
+  adminArticlesList.querySelectorAll('.a-art-card').forEach(card => {
+    const id = card.dataset.id;
+    card.querySelector('.art-edit-btn').addEventListener('click', () => {
+      const art = allArticles.find(x => x.id === id);
+      if (art) openArticleModal(art);
+    });
+    card.querySelector('.art-del-btn').addEventListener('click', async () => {
+      if (!confirm('Delete this article?')) return;
+      await apiCall('delete_article', 'POST', { id });
+      await loadArticles();
+    });
+  });
+}
+
+function contentArrayToText(arr) {
+  return (arr || []).map(block => {
+    const m = String(block).match(/^<h3>(.*?)<\/h3>$/i);
+    return m ? `## ${m[1]}` : block;
+  }).join('\n\n');
+}
+
+function textToContentArray(txt) {
+  return txt.split(/\r?\n\r?\n/)
+    .map(b => b.trim())
+    .filter(Boolean)
+    .map(b => b.startsWith('## ') ? `<h3>${b.slice(3).trim()}</h3>` : b);
+}
+
+function openArticleModal(article = null) {
+  articleError.style.display = 'none';
+  if (article) {
+    articleModalHeading.textContent = 'Edit Article';
+    document.getElementById('artId').value       = article.id;
+    document.getElementById('artTitle').value    = article.title;
+    document.getElementById('artCategory').value = article.category || 'abroad';
+    document.getElementById('artDate').value     = article.date || '';
+    document.getElementById('artReadTime').value = article.readTime || '';
+    document.getElementById('artExcerpt').value  = article.excerpt || '';
+    document.getElementById('artContent').value  = contentArrayToText(article.content);
+  } else {
+    articleModalHeading.textContent = 'New Article';
+    articleForm.reset();
+    document.getElementById('artId').value = '';
+    document.getElementById('artDate').value = new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+    document.getElementById('artReadTime').value = '4 min read';
+  }
+  articleModal.classList.add('open');
+}
+
+function closeArticleModal() {
+  articleModal.classList.remove('open');
+}
+
+document.getElementById('newArticleBtn').addEventListener('click', () => openArticleModal(null));
+document.getElementById('closeArticleModal').addEventListener('click', closeArticleModal);
+document.getElementById('cancelArticleBtn').addEventListener('click', closeArticleModal);
+
+articleForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  articleError.style.display = 'none';
+
+  const payload = {
+    id:       document.getElementById('artId').value.trim(),
+    title:    document.getElementById('artTitle').value.trim(),
+    category: document.getElementById('artCategory').value,
+    date:     document.getElementById('artDate').value.trim() || 'Nov 2026',
+    readTime: document.getElementById('artReadTime').value.trim() || '4 min read',
+    excerpt:  document.getElementById('artExcerpt').value.trim(),
+    content:  textToContentArray(document.getElementById('artContent').value),
+  };
+
+  try {
+    await apiCall('save_article', 'POST', payload);
+    closeArticleModal();
+    await loadArticles();
+  } catch (err) {
+    articleError.textContent = err.message;
+    articleError.style.display = 'block';
+  }
+});
+
+/* ——— Change Password ——— */
+document.getElementById('openPassModalBtn').addEventListener('click', () => {
+  passError.style.display = 'none';
+  passSuccess.style.display = 'none';
+  passForm.reset();
+  passModal.classList.add('open');
+});
+document.getElementById('closePassModal').addEventListener('click', () => passModal.classList.remove('open'));
+
+passForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  passError.style.display = 'none';
+  passSuccess.style.display = 'none';
+
+  const currentPassword = document.getElementById('curPass').value;
+  const newPassword     = document.getElementById('newPass').value;
+
+  try {
+    await apiCall('change_password', 'POST', { currentPassword, newPassword });
+    passSuccess.textContent = 'Password updated successfully!';
+    passSuccess.style.display = 'block';
+    passForm.reset();
+  } catch (err) {
+    passError.textContent = err.message;
+    passError.style.display = 'block';
+  }
+});
+
+checkSession();

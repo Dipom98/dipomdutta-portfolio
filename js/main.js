@@ -306,9 +306,29 @@ if (bookingForm) {
     }
 
     const origBtnHtml = bookingSubmitBtn.innerHTML;
+    bookingSubmitBtn.disabled = true;
+    bookingSubmitBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Submitting…';
+
+    // 1) Save booking to Hostinger server for Admin Portal (graceful fallback if static host)
+    try {
+      await fetch('api/portal.php?action=book', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name,
+          email,
+          whatsapp,
+          topic,
+          preferredTime: prefDate || 'Flexible',
+          notes,
+        }),
+      });
+    } catch (_) {
+      // Ignore if running on static GitHub Pages without PHP
+    }
+
+    // 2) Send email notification via Web3Forms
     if (WEB3FORMS_KEY) {
-      bookingSubmitBtn.disabled = true;
-      bookingSubmitBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Submitting…';
       try {
         await sendToWeb3Forms({
           subject: `New Video Call Booking: ${name} (${topic})`,
@@ -326,9 +346,9 @@ if (bookingForm) {
         bookingSubmitBtn.innerHTML = origBtnHtml;
         return;
       }
-      bookingSubmitBtn.disabled = false;
-      bookingSubmitBtn.innerHTML = origBtnHtml;
     }
+    bookingSubmitBtn.disabled = false;
+    bookingSubmitBtn.innerHTML = origBtnHtml;
 
     // Build mailto fallback link for optional direct send
     const body =
