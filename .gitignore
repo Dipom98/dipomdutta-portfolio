@@ -23,3 +23,5 @@ npm-debug.log*
 
 # Live portal runtime data (stored on server, never overwritten by git)
 data/*.json
+assets/uploads/*
+!assets/uploads/.gitkeep

@@ -17,9 +17,11 @@ session_start();
 header('Content-Type: application/json; charset=utf-8');
 
 const DATA_DIR      = __DIR__ . '/../data';
+const UPLOAD_DIR    = __DIR__ . '/../assets/uploads';
 const AUTH_FILE     = DATA_DIR . '/auth.json';
 const ARTICLES_FILE = DATA_DIR . '/articles.json';
 const BOOKINGS_FILE = DATA_DIR . '/bookings.json';
+const PRODUCTS_FILE = DATA_DIR . '/products.json';
 
 // Default credentials: username "dipom", bcrypt hash only (no plaintext in repo)
 const DEFAULT_USERNAME = 'dipom';
@@ -52,6 +54,64 @@ function ensureStorage(): void {
 
     if (!file_exists(BOOKINGS_FILE)) {
         file_put_contents(BOOKINGS_FILE, json_encode([], JSON_PRETTY_PRINT), LOCK_EX);
+    }
+
+    if (!file_exists(PRODUCTS_FILE)) {
+        $seedProducts = [
+            [
+                'id'            => 'malta-student-guide',
+                'title'         => 'Malta Student Survival Guide',
+                'category'      => 'course',
+                'categoryLabel' => 'Courses & Guides',
+                'price'         => '€19',
+                'status'        => 'Available',
+                'image'         => '',
+                'buyUrl'        => '',
+                'description'   => 'Step-by-step eBook and checklist covering Malta visa prep, accommodation hunting, budgeting, and first-90-days setup.',
+                'highlights'    => ['Visa & Permit Checklist', 'Monthly Malta Budget Sheet', 'Housing & Transport Tips'],
+                'updatedAt'     => date('c'),
+            ],
+            [
+                'id'            => 'dipom-talks-investing-kit',
+                'title'         => 'DIPOM Talks: Beginner Investing Starter Kit',
+                'category'      => 'course',
+                'categoryLabel' => 'Courses & Guides',
+                'price'         => '€29',
+                'status'        => 'Available',
+                'image'         => '',
+                'buyUrl'        => '',
+                'description'   => 'Practical video modules and spreadsheets on stocks, mutual funds, SIP planning, and building your first portfolio.',
+                'highlights'    => ['SIP & Compounding Calculator', 'Stock Research Template', 'Risk Management Basics'],
+                'updatedAt'     => date('c'),
+            ],
+            [
+                'id'            => 'type-zero-early-access',
+                'title'         => 'Type Zero Pro (Early Access)',
+                'category'      => 'digital',
+                'categoryLabel' => 'Digital Tools',
+                'price'         => '€15',
+                'status'        => 'Coming Soon',
+                'image'         => '',
+                'buyUrl'        => '',
+                'description'   => 'Lifetime early-access license for Type Zero local desktop dictation, voice cloning, and meeting notes.',
+                'highlights'    => ['100% Offline & Private', 'Fast Desktop Dictation', 'Meeting Note Summaries'],
+                'updatedAt'     => date('c'),
+            ],
+            [
+                'id'            => 'dipom-minimalist-hoodie',
+                'title'         => 'DIPOM Minimalist Hoodie (Malta Edition)',
+                'category'      => 'merch',
+                'categoryLabel' => 'Merchandise',
+                'price'         => '€45',
+                'status'        => 'Coming Soon',
+                'image'         => '',
+                'buyUrl'        => '',
+                'description'   => 'Heavyweight organic cotton hoodie with subtle embroidered Dipom. branding.',
+                'highlights'    => ['400 GSM Cotton', 'Unisex Relaxed Fit', 'Limited First Drop'],
+                'updatedAt'     => date('c'),
+            ],
+        ];
+        file_put_contents(PRODUCTS_FILE, json_encode($seedProducts, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
     }
 
     if (!file_exists(ARTICLES_FILE)) {
@@ -140,6 +200,16 @@ function categoryLabelFor(string $cat): string {
         'finance' => 'Finance',
         'tech'    => 'Tech & Projects',
         default   => 'General',
+    };
+}
+
+function productCategoryLabelFor(string $cat): string {
+    return match ($cat) {
+        'course'  => 'Courses & Guides',
+        'merch'   => 'Merchandise',
+        'digital' => 'Digital Tools',
+        'service' => 'Services',
+        default   => 'Other',
     };
 }
 
@@ -308,7 +378,20 @@ switch ($action) {
         $date     = trim((string) ($in['date'] ?? date('M Y')));
         $readTime = trim((string) ($in['readTime'] ?? '4 min read'));
         $excerpt  = trim((string) ($in['excerpt'] ?? ''));
+        $image    = trim((string) ($in['image'] ?? ''));
         $content  = $in['content'] ?? [];
+        $rawLinks = $in['affiliateLinks'] ?? [];
+
+        $affiliateLinks = [];
+        if (is_array($rawLinks)) {
+            foreach ($rawLinks as $lnk) {
+                $lbl = trim((string) ($lnk['label'] ?? ''));
+                $url = trim((string) ($lnk['url'] ?? ''));
+                if ($lbl !== '' && $url !== '') {
+                    $affiliateLinks[] = ['label' => $lbl, 'url' => $url];
+                }
+            }
+        }
 
         if ($title === '' || $excerpt === '' || empty($content)) {
             respond(['error' => 'Title, excerpt, and content are required'], 400);
@@ -328,15 +411,17 @@ switch ($action) {
             $slug = strtolower(trim((string) preg_replace('/[^a-zA-Z0-9]+/', '-', $title), '-'));
             $id = ($slug !== '' ? $slug : 'post') . '-' . substr(bin2hex(random_bytes(3)), 0, 4);
             $newArticle = [
-                'id'            => $id,
-                'category'      => $category,
-                'categoryLabel' => $catLabel,
-                'title'         => $title,
-                'date'          => $date,
-                'readTime'      => $readTime,
-                'excerpt'       => $excerpt,
-                'content'       => $content,
-                'updatedAt'     => date('c'),
+                'id'             => $id,
+                'category'       => $category,
+                'categoryLabel'  => $catLabel,
+                'title'          => $title,
+                'date'           => $date,
+                'readTime'       => $readTime,
+                'excerpt'        => $excerpt,
+                'image'          => $image,
+                'affiliateLinks' => $affiliateLinks,
+                'content'        => $content,
+                'updatedAt'      => date('c'),
             ];
             array_unshift($articles, $newArticle);
             saveJsonFile(ARTICLES_FILE, $articles);
@@ -346,14 +431,16 @@ switch ($action) {
         $updated = null;
         foreach ($articles as &$art) {
             if (($art['id'] ?? '') === $id) {
-                $art['category']      = $category;
-                $art['categoryLabel'] = $catLabel;
-                $art['title']         = $title;
-                $art['date']          = $date;
-                $art['readTime']      = $readTime;
-                $art['excerpt']       = $excerpt;
-                $art['content']       = $content;
-                $art['updatedAt']     = date('c');
+                $art['category']       = $category;
+                $art['categoryLabel']  = $catLabel;
+                $art['title']          = $title;
+                $art['date']           = $date;
+                $art['readTime']       = $readTime;
+                $art['excerpt']        = $excerpt;
+                $art['image']          = $image;
+                $art['affiliateLinks'] = $affiliateLinks;
+                $art['content']        = $content;
+                $art['updatedAt']      = date('c');
                 $updated = $art;
                 break;
             }
@@ -376,6 +463,131 @@ switch ($action) {
             fn($art) => ($art['id'] ?? '') !== $id
         ));
         saveJsonFile(ARTICLES_FILE, $articles);
+        respond(['success' => true]);
+
+    /* ——— ADMIN: Upload Image (for Articles or Marketplace) ——— */
+    case 'upload_image':
+        requireAuth();
+        if ($method !== 'POST') respond(['error' => 'Method not allowed'], 405);
+        if (empty($_FILES['image']) || $_FILES['image']['error'] !== UPLOAD_ERR_OK) {
+            respond(['error' => 'Please select a valid image file'], 400);
+        }
+        if ($_FILES['image']['size'] > 5 * 1024 * 1024) {
+            respond(['error' => 'Image must be smaller than 5 MB'], 400);
+        }
+
+        $finfo = new finfo(FILEINFO_MIME_TYPE);
+        $mime  = $finfo->file($_FILES['image']['tmp_name']);
+        $extMap = [
+            'image/jpeg' => 'jpg',
+            'image/png'  => 'png',
+            'image/webp' => 'webp',
+            'image/gif'  => 'gif',
+        ];
+        if (!isset($extMap[$mime])) {
+            respond(['error' => 'Only JPG, PNG, WebP, or GIF images are allowed'], 400);
+        }
+
+        if (!is_dir(UPLOAD_DIR)) {
+            mkdir(UPLOAD_DIR, 0755, true);
+        }
+        $filename = 'img_' . date('Ymd_His') . '_' . bin2hex(random_bytes(3)) . '.' . $extMap[$mime];
+        $dest     = UPLOAD_DIR . '/' . $filename;
+        if (!move_uploaded_file($_FILES['image']['tmp_name'], $dest)) {
+            respond(['error' => 'Failed to save uploaded image'], 500);
+        }
+        respond(['success' => true, 'url' => 'assets/uploads/' . $filename]);
+
+    /* ——— PUBLIC: List Marketplace Products ——— */
+    case 'products':
+        $products = loadJsonFile(PRODUCTS_FILE);
+        respond(['products' => $products]);
+
+    /* ——— ADMIN: Create or Update Marketplace Product ——— */
+    case 'save_product':
+        requireAuth();
+        if ($method !== 'POST') respond(['error' => 'Method not allowed'], 405);
+        $in = readJsonInput();
+
+        $id          = trim((string) ($in['id'] ?? ''));
+        $title       = trim((string) ($in['title'] ?? ''));
+        $category    = trim((string) ($in['category'] ?? 'course'));
+        $price       = trim((string) ($in['price'] ?? '€0'));
+        $status      = trim((string) ($in['status'] ?? 'Available'));
+        $image       = trim((string) ($in['image'] ?? ''));
+        $buyUrl      = trim((string) ($in['buyUrl'] ?? ''));
+        $description = trim((string) ($in['description'] ?? ''));
+        $highlights  = $in['highlights'] ?? [];
+
+        if ($title === '' || $description === '') {
+            respond(['error' => 'Product title and description are required'], 400);
+        }
+        if (!is_array($highlights)) {
+            $highlights = array_values(array_filter(
+                array_map('trim', explode("\n", (string) $highlights)),
+                fn($h) => $h !== ''
+            ));
+        }
+
+        $products = loadJsonFile(PRODUCTS_FILE);
+        $catLabel = productCategoryLabelFor($category);
+
+        if ($id === '') {
+            $slug = strtolower(trim((string) preg_replace('/[^a-zA-Z0-9]+/', '-', $title), '-'));
+            $id = ($slug !== '' ? $slug : 'item') . '-' . substr(bin2hex(random_bytes(3)), 0, 4);
+            $newProduct = [
+                'id'            => $id,
+                'title'         => $title,
+                'category'      => $category,
+                'categoryLabel' => $catLabel,
+                'price'         => $price !== '' ? $price : 'Free',
+                'status'        => $status,
+                'image'         => $image,
+                'buyUrl'        => $buyUrl,
+                'description'   => $description,
+                'highlights'    => $highlights,
+                'updatedAt'     => date('c'),
+            ];
+            array_unshift($products, $newProduct);
+            saveJsonFile(PRODUCTS_FILE, $products);
+            respond(['success' => true, 'product' => $newProduct]);
+        }
+
+        $updated = null;
+        foreach ($products as &$prod) {
+            if (($prod['id'] ?? '') === $id) {
+                $prod['title']         = $title;
+                $prod['category']      = $category;
+                $prod['categoryLabel'] = $catLabel;
+                $prod['price']         = $price !== '' ? $price : 'Free';
+                $prod['status']        = $status;
+                $prod['image']         = $image;
+                $prod['buyUrl']        = $buyUrl;
+                $prod['description']   = $description;
+                $prod['highlights']    = $highlights;
+                $prod['updatedAt']     = date('c');
+                $updated = $prod;
+                break;
+            }
+        }
+        unset($prod);
+
+        if ($updated === null) respond(['error' => 'Product not found'], 404);
+        saveJsonFile(PRODUCTS_FILE, $products);
+        respond(['success' => true, 'product' => $updated]);
+
+    /* ——— ADMIN: Delete Marketplace Product ——— */
+    case 'delete_product':
+        requireAuth();
+        if ($method !== 'POST') respond(['error' => 'Method not allowed'], 405);
+        $in = readJsonInput();
+        $id = trim((string) ($in['id'] ?? ''));
+
+        $products = array_values(array_filter(
+            loadJsonFile(PRODUCTS_FILE),
+            fn($p) => ($p['id'] ?? '') !== $id
+        ));
+        saveJsonFile(PRODUCTS_FILE, $products);
         respond(['success' => true]);
 
     default:

@@ -70,7 +70,10 @@ const modalClose      = document.getElementById('artModalClose');
 const modalCat        = document.getElementById('artModalCat');
 const modalTitle      = document.getElementById('artModalTitle');
 const modalMeta       = document.getElementById('artModalMeta');
+const modalCover      = document.getElementById('artModalCover');
+const modalImg        = document.getElementById('artModalImg');
 const modalBody       = document.getElementById('artModalBody');
+const modalLinks      = document.getElementById('artModalLinks');
 const yearEl          = document.getElementById('year');
 const navToggle       = document.getElementById('navToggle');
 const navMenu         = document.getElementById('navMenu');
@@ -119,6 +122,7 @@ function renderArticles() {
   artEmpty.style.display = 'none';
   artGrid.innerHTML = filtered.map(a => `
     <article class="art-card" data-id="${a.id}">
+      ${a.image ? `<div class="art-card-cover"><img src="${a.image}" alt="${a.title}" loading="lazy" /></div>` : ''}
       <div class="art-card-top">
         <span class="art-cat-pill cat-${a.category}">${a.categoryLabel}</span>
         <span class="art-read-time"><i class="far fa-clock"></i> ${a.readTime}</span>
@@ -145,10 +149,38 @@ function openArticle(article) {
   modalCat.textContent = article.categoryLabel;
   modalTitle.innerHTML = article.title;
   modalMeta.textContent = `${article.date} • ${article.readTime} • By Dipom Dutta`;
+
+  if (article.image) {
+    modalImg.src = article.image;
+    modalImg.alt = article.title;
+    modalCover.style.display = 'block';
+  } else {
+    modalCover.style.display = 'none';
+    modalImg.src = '';
+  }
+
   modalBody.innerHTML = article.content.map(block => {
     if (block.startsWith('<h')) return block;
     return `<p>${block}</p>`;
   }).join('');
+
+  const links = Array.isArray(article.affiliateLinks) ? article.affiliateLinks : [];
+  if (links.length) {
+    modalLinks.innerHTML = `
+      <h4><i class="fas fa-link"></i> Recommended &amp; Affiliate Links</h4>
+      <div class="aff-links-grid">
+        ${links.map(l => `
+          <a href="${l.url}" target="_blank" rel="noopener noreferrer sponsored" class="aff-link-btn">
+            <i class="fas fa-external-link-alt"></i> ${l.label}
+          </a>
+        `).join('')}
+      </div>
+    `;
+    modalLinks.style.display = 'block';
+  } else {
+    modalLinks.style.display = 'none';
+    modalLinks.innerHTML = '';
+  }
 
   document.body.style.overflow = 'hidden';
   modalOverlay.classList.add('open');

@@ -8,6 +8,7 @@ const API = 'api/portal.php';
 
 let allBookings = [];
 let allArticles = [];
+let allProducts = [];
 let activeBookingFilter = 'all';
 
 /* ——— Elements ——— */
@@ -19,13 +20,21 @@ const logoutBtn     = document.getElementById('logoutBtn');
 
 const bookingsList      = document.getElementById('bookingsList');
 const adminArticlesList = document.getElementById('adminArticlesList');
+const adminProductsList = document.getElementById('adminProductsList');
 const tabBookings       = document.getElementById('tabBookings');
 const tabArticles       = document.getElementById('tabArticles');
+const tabMarketplace    = document.getElementById('tabMarketplace');
 
 const articleModal        = document.getElementById('articleModal');
 const articleModalHeading = document.getElementById('articleModalHeading');
 const articleForm         = document.getElementById('articleForm');
 const articleError        = document.getElementById('articleError');
+const affLinksContainer   = document.getElementById('affLinksContainer');
+
+const productModal        = document.getElementById('productModal');
+const productModalHeading = document.getElementById('productModalHeading');
+const productForm         = document.getElementById('productForm');
+const productError        = document.getElementById('productError');
 
 const passModal   = document.getElementById('passModal');
 const passForm    = document.getElementById('passForm');
@@ -76,7 +85,7 @@ function showLogin() {
 async function showDashboard() {
   loginView.style.display = 'none';
   dashboardView.style.display = 'block';
-  await Promise.all([loadBookings(), loadArticles()]);
+  await Promise.all([loadBookings(), loadArticles(), loadProducts()]);
 }
 
 /* ——— Login / Logout ——— */
@@ -106,9 +115,10 @@ document.querySelectorAll('.a-tab').forEach(tab => {
   tab.addEventListener('click', () => {
     document.querySelectorAll('.a-tab').forEach(t => t.classList.remove('active'));
     tab.classList.add('active');
-    const isBookings = tab.dataset.tab === 'bookings';
-    tabBookings.style.display = isBookings ? 'block' : 'none';
-    tabArticles.style.display = isBookings ? 'none' : 'block';
+    const key = tab.dataset.tab;
+    tabBookings.style.display    = key === 'bookings' ? 'block' : 'none';
+    tabArticles.style.display    = key === 'articles' ? 'block' : 'none';
+    tabMarketplace.style.display = key === 'marketplace' ? 'block' : 'none';
   });
 });
 
@@ -127,6 +137,7 @@ function updateStats() {
   document.getElementById('statConfirmedBookings').textContent =
     allBookings.filter(b => b.status === 'Confirmed').length;
   document.getElementById('statTotalArticles').textContent = allArticles.length;
+  document.getElementById('statTotalProducts').textContent = allProducts.length;
 }
 
 function renderBookings() {
@@ -282,8 +293,76 @@ function textToContentArray(txt) {
     .map(b => b.startsWith('## ') ? `<h3>${b.slice(3).trim()}</h3>` : b);
 }
 
+/* ——— Image Upload Helper ——— */
+function setImgPreview(previewId, url) {
+  const el = document.getElementById(previewId);
+  if (!el) return;
+  if (url) {
+    el.innerHTML = `<img src="${esc(url)}" alt="Preview" />`;
+    el.style.display = 'block';
+  } else {
+    el.innerHTML = '';
+    el.style.display = 'none';
+  }
+}
+
+async function handleImageUpload(fileInputId, targetInputId, previewId, errorEl) {
+  const fileInput = document.getElementById(fileInputId);
+  const targetInput = document.getElementById(targetInputId);
+  const file = fileInput.files && fileInput.files[0];
+  if (!file) return;
+
+  const fd = new FormData();
+  fd.append('image', file);
+  try {
+    const res = await fetch(`${API}?action=upload_image`, {
+      method: 'POST',
+      credentials: 'same-origin',
+      body: fd,
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Upload failed');
+    targetInput.value = data.url;
+    setImgPreview(previewId, data.url);
+  } catch (err) {
+    errorEl.textContent = err.message;
+    errorEl.style.display = 'block';
+  } finally {
+    fileInput.value = '';
+  }
+}
+
+document.getElementById('artImageFile').addEventListener('change', () =>
+  handleImageUpload('artImageFile', 'artImage', 'artImagePreview', articleError)
+);
+document.getElementById('artImage').addEventListener('input', (e) =>
+  setImgPreview('artImagePreview', e.target.value.trim())
+);
+document.getElementById('prodImageFile').addEventListener('change', () =>
+  handleImageUpload('prodImageFile', 'prodImage', 'prodImagePreview', productError)
+);
+document.getElementById('prodImage').addEventListener('input', (e) =>
+  setImgPreview('prodImagePreview', e.target.value.trim())
+);
+
+/* ——— Affiliate Links Builder ——— */
+function addAffLinkRow(label = '', url = '') {
+  const row = document.createElement('div');
+  row.className = 'aff-row';
+  row.innerHTML = `
+    <input type="text" class="aff-label" placeholder="Link label (e.g. Best Broker)" value="${esc(label)}" />
+    <input type="url" class="aff-url" placeholder="https://affiliate-link.com/..." value="${esc(url)}" />
+    <button type="button" class="btn-danger-icon aff-rem" title="Remove link"><i class="fas fa-trash"></i></button>
+  `;
+  row.querySelector('.aff-rem').addEventListener('click', () => row.remove());
+  affLinksContainer.appendChild(row);
+}
+
+document.getElementById('addAffLinkBtn').addEventListener('click', () => addAffLinkRow());
+
 function openArticleModal(article = null) {
   articleError.style.display = 'none';
+  affLinksContainer.innerHTML = '';
   if (article) {
     articleModalHeading.textContent = 'Edit Article';
     document.getElementById('artId').value       = article.id;
@@ -291,14 +370,18 @@ function openArticleModal(article = null) {
     document.getElementById('artCategory').value = article.category || 'abroad';
     document.getElementById('artDate').value     = article.date || '';
     document.getElementById('artReadTime').value = article.readTime || '';
+    document.getElementById('artImage').value    = article.image || '';
     document.getElementById('artExcerpt').value  = article.excerpt || '';
     document.getElementById('artContent').value  = contentArrayToText(article.content);
+    setImgPreview('artImagePreview', article.image || '');
+    (article.affiliateLinks || []).forEach(l => addAffLinkRow(l.label, l.url));
   } else {
     articleModalHeading.textContent = 'New Article';
     articleForm.reset();
     document.getElementById('artId').value = '';
     document.getElementById('artDate').value = new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
     document.getElementById('artReadTime').value = '4 min read';
+    setImgPreview('artImagePreview', '');
   }
   articleModal.classList.add('open');
 }
@@ -315,14 +398,23 @@ articleForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   articleError.style.display = 'none';
 
+  const affiliateLinks = Array.from(affLinksContainer.querySelectorAll('.aff-row'))
+    .map(row => ({
+      label: row.querySelector('.aff-label').value.trim(),
+      url:   row.querySelector('.aff-url').value.trim(),
+    }))
+    .filter(l => l.label && l.url);
+
   const payload = {
-    id:       document.getElementById('artId').value.trim(),
-    title:    document.getElementById('artTitle').value.trim(),
-    category: document.getElementById('artCategory').value,
-    date:     document.getElementById('artDate').value.trim() || 'Nov 2026',
-    readTime: document.getElementById('artReadTime').value.trim() || '4 min read',
-    excerpt:  document.getElementById('artExcerpt').value.trim(),
-    content:  textToContentArray(document.getElementById('artContent').value),
+    id:             document.getElementById('artId').value.trim(),
+    title:          document.getElementById('artTitle').value.trim(),
+    category:       document.getElementById('artCategory').value,
+    date:           document.getElementById('artDate').value.trim() || 'Nov 2026',
+    readTime:       document.getElementById('artReadTime').value.trim() || '4 min read',
+    image:          document.getElementById('artImage').value.trim(),
+    excerpt:        document.getElementById('artExcerpt').value.trim(),
+    content:        textToContentArray(document.getElementById('artContent').value),
+    affiliateLinks,
   };
 
   try {
@@ -332,6 +424,111 @@ articleForm.addEventListener('submit', async (e) => {
   } catch (err) {
     articleError.textContent = err.message;
     articleError.style.display = 'block';
+  }
+});
+
+/* ——— Marketplace Products ——— */
+async function loadProducts() {
+  const data = await apiCall('products');
+  allProducts = data.products || [];
+  updateStats();
+  renderAdminProducts();
+}
+
+function renderAdminProducts() {
+  if (!allProducts.length) {
+    adminProductsList.innerHTML = `<div class="empty-box">No products yet. Click "Add Product" to create your first item.</div>`;
+    return;
+  }
+
+  adminProductsList.innerHTML = allProducts.map(p => `
+    <article class="a-art-card" data-id="${esc(p.id)}">
+      <div class="a-art-head">
+        <span class="admin-pill">${esc(p.categoryLabel || p.category)}</span>
+        <span style="font-weight:700;color:var(--amber-lite);">${esc(p.price)} • ${esc(p.status)}</span>
+      </div>
+      <h3>${esc(p.title)}</h3>
+      <p>${esc(p.description)}</p>
+      <div class="a-art-actions">
+        <button type="button" class="btn btn-secondary btn-sm prod-edit-btn"><i class="fas fa-edit"></i> Edit</button>
+        <button type="button" class="btn-danger-icon prod-del-btn" title="Delete product"><i class="fas fa-trash"></i></button>
+      </div>
+    </article>
+  `).join('');
+
+  adminProductsList.querySelectorAll('.a-art-card').forEach(card => {
+    const id = card.dataset.id;
+    card.querySelector('.prod-edit-btn').addEventListener('click', () => {
+      const prod = allProducts.find(x => x.id === id);
+      if (prod) openProductModal(prod);
+    });
+    card.querySelector('.prod-del-btn').addEventListener('click', async () => {
+      if (!confirm('Delete this product?')) return;
+      await apiCall('delete_product', 'POST', { id });
+      await loadProducts();
+    });
+  });
+}
+
+function openProductModal(prod = null) {
+  productError.style.display = 'none';
+  if (prod) {
+    productModalHeading.textContent = 'Edit Product';
+    document.getElementById('prodId').value         = prod.id;
+    document.getElementById('prodTitle').value      = prod.title;
+    document.getElementById('prodCategory').value   = prod.category || 'course';
+    document.getElementById('prodPrice').value      = prod.price || '';
+    document.getElementById('prodStatus').value     = prod.status || 'Available';
+    document.getElementById('prodImage').value      = prod.image || '';
+    document.getElementById('prodBuyUrl').value     = prod.buyUrl || '';
+    document.getElementById('prodDesc').value       = prod.description || '';
+    document.getElementById('prodHighlights').value = (prod.highlights || []).join('\n');
+    setImgPreview('prodImagePreview', prod.image || '');
+  } else {
+    productModalHeading.textContent = 'Add Marketplace Product';
+    productForm.reset();
+    document.getElementById('prodId').value = '';
+    setImgPreview('prodImagePreview', '');
+  }
+  productModal.classList.add('open');
+}
+
+function closeProductModal() {
+  productModal.classList.remove('open');
+}
+
+document.getElementById('newProductBtn').addEventListener('click', () => openProductModal(null));
+document.getElementById('closeProductModal').addEventListener('click', closeProductModal);
+document.getElementById('cancelProductBtn').addEventListener('click', closeProductModal);
+
+productForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  productError.style.display = 'none';
+
+  const highlights = document.getElementById('prodHighlights').value
+    .split(/\r?\n/)
+    .map(s => s.trim())
+    .filter(Boolean);
+
+  const payload = {
+    id:          document.getElementById('prodId').value.trim(),
+    title:       document.getElementById('prodTitle').value.trim(),
+    category:    document.getElementById('prodCategory').value,
+    price:       document.getElementById('prodPrice').value.trim() || 'Free',
+    status:      document.getElementById('prodStatus').value,
+    image:       document.getElementById('prodImage').value.trim(),
+    buyUrl:      document.getElementById('prodBuyUrl').value.trim(),
+    description: document.getElementById('prodDesc').value.trim(),
+    highlights,
+  };
+
+  try {
+    await apiCall('save_product', 'POST', payload);
+    closeProductModal();
+    await loadProducts();
+  } catch (err) {
+    productError.textContent = err.message;
+    productError.style.display = 'block';
   }
 });
 

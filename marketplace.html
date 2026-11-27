@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marketplace | Dipom Dutta</title>
+  <meta name="description" content="Official Dipom Dutta store: courses, abroad guides, digital tools, and merchandise." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" /></noscript>
+
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" /></noscript>
+
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/marketplace.css" />
+</head>
+<body>
+
+  <!-- ======= NAVBAR ======= -->
+  <nav class="navbar scrolled" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">Dipom<span class="logo-dot">.</span></a>
+      <ul class="nav-menu" id="navMenu">
+        <li><a href="index.html"         class="nav-link">Home</a></li>
+        <li><a href="about.html"         class="nav-link">About</a></li>
+        <li><a href="channels.html"      class="nav-link">Channels</a></li>
+        <li><a href="articles.html"      class="nav-link">Articles</a></li>
+        <li><a href="marketplace.html"   class="nav-link active">Marketplace</a></li>
+        <li><a href="index.html#contact" class="nav-link">Contact</a></li>
+      </ul>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ======= PAGE HERO ======= -->
+  <section class="mp-hero">
+    <div class="mp-hero-bg">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="grid-overlay"></div>
+    </div>
+    <div class="container mp-hero-content">
+      <span class="section-tag"><i class="fas fa-store"></i> Official Store</span>
+      <h1 class="mp-hero-title">Dipom <span class="gradient-text">Marketplace</span></h1>
+      <p class="mp-hero-sub">Courses, student guides, digital tools, and official merchandise.</p>
+    </div>
+  </section>
+
+  <!-- ======= STORE MAIN ======= -->
+  <section class="mp-main">
+    <div class="container">
+      <div class="mp-controls">
+        <div class="mp-filters" id="mpFilters">
+          <button type="button" class="filter-btn active" data-cat="all">All Items</button>
+          <button type="button" class="filter-btn" data-cat="course">Courses &amp; Guides</button>
+          <button type="button" class="filter-btn" data-cat="merch">Merchandise</button>
+          <button type="button" class="filter-btn" data-cat="digital">Digital Tools</button>
+          <button type="button" class="filter-btn" data-cat="service">Services</button>
+        </div>
+        <div class="mp-search">
+          <i class="fas fa-search"></i>
+          <input type="text" id="mpSearch" placeholder="Search store..." aria-label="Search store" />
+        </div>
+      </div>
+
+      <div class="mp-grid" id="mpGrid"></div>
+
+      <div class="mp-empty" id="mpEmpty" style="display:none;">
+        <i class="fas fa-shopping-bag"></i>
+        <h3>No products match your filter</h3>
+        <p>Try another category or clear your search.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= PRODUCT DETAILS MODAL ======= -->
+  <div class="mp-modal-overlay" id="mpModalOverlay" role="dialog" aria-modal="true" aria-labelledby="mpModalTitle">
+    <div class="mp-modal-box">
+      <button type="button" class="booking-close" id="mpModalClose" aria-label="Close product">
+        <i class="fas fa-times"></i>
+      </button>
+
+      <div class="mp-modal-media" id="mpModalMedia"></div>
+
+      <div class="mp-modal-info">
+        <div class="mp-modal-badges">
+          <span class="mp-cat-pill" id="mpModalCat"></span>
+          <span class="mp-status-pill" id="mpModalStatus"></span>
+        </div>
+        <h2 class="mp-modal-title" id="mpModalTitle"></h2>
+        <div class="mp-modal-price" id="mpModalPrice"></div>
+        <p class="mp-modal-desc" id="mpModalDesc"></p>
+
+        <ul class="mp-modal-highlights" id="mpModalHighlights"></ul>
+
+        <div class="mp-modal-actions" id="mpModalActions"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= FOOTER ======= -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <a href="index.html" class="footer-logo">Dipom<span class="gradient-text">.</span></a>
+        <p class="footer-tagline">IT for Business student in Malta | Finance &amp; Abroad Creator</p>
+        <div class="footer-socials">
+          <a href="https://www.youtube.com/@dipomabroad" target="_blank" rel="noopener" title="DIPOM Abroad"><i class="fab fa-youtube"></i></a>
+          <a href="https://www.youtube.com/@dipomtalks"  target="_blank" rel="noopener" title="DIPOM Talks"><i class="fab fa-youtube"></i></a>
+          <a href="https://www.instagram.com/dipom_talks/" target="_blank" rel="noopener" title="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="https://www.linkedin.com/in/dipom-dutta-759b48179/" target="_blank" rel="noopener" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+          <a href="mailto:support@dipomdutta.com" title="Email"><i class="fas fa-envelope"></i></a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; <span id="year"></span> Dipom Dutta. All rights reserved.</p>
+        <p>Made with <span class="heart">❤️</span> from Malta 🇲🇹</p>
+      </div>
+    </div>
+  </footer>
+
+  <script defer src="js/marketplace.js"></script>
+</body>
+</html>

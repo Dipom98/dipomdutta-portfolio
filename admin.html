@@ -51,7 +51,8 @@
           <span class="admin-pill">Admin Portal</span>
         </div>
         <div class="admin-top-actions">
-          <a href="articles.html" target="_blank" class="top-btn"><i class="fas fa-external-link-alt"></i> View Site</a>
+          <a href="articles.html" target="_blank" class="top-btn"><i class="fas fa-newspaper"></i> Articles</a>
+          <a href="marketplace.html" target="_blank" class="top-btn"><i class="fas fa-store"></i> Store</a>
           <button type="button" id="openPassModalBtn" class="top-btn"><i class="fas fa-key"></i> Password</button>
           <button type="button" id="logoutBtn" class="top-btn top-btn-danger"><i class="fas fa-sign-out-alt"></i> Logout</button>
         </div>
@@ -77,6 +78,10 @@
           <span class="a-stat-label">Articles</span>
           <strong id="statTotalArticles" class="text-purple">0</strong>
         </div>
+        <div class="a-stat">
+          <span class="a-stat-label">Store Items</span>
+          <strong id="statTotalProducts" class="text-amber">0</strong>
+        </div>
       </div>
 
       <!-- Tabs -->
@@ -86,6 +91,9 @@
         </button>
         <button type="button" class="a-tab" data-tab="articles">
           <i class="fas fa-pen-nib"></i> Articles &amp; Blog
+        </button>
+        <button type="button" class="a-tab" data-tab="marketplace">
+          <i class="fas fa-store"></i> Marketplace
         </button>
       </div>
 
@@ -115,6 +123,18 @@
         </div>
 
         <div id="adminArticlesList" class="admin-articles-list"></div>
+      </section>
+
+      <!-- TAB 3: MARKETPLACE -->
+      <section id="tabMarketplace" class="admin-panel" style="display:none;">
+        <div class="panel-toolbar">
+          <h2>Manage Marketplace Products</h2>
+          <button type="button" id="newProductBtn" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add Product
+          </button>
+        </div>
+
+        <div id="adminProductsList" class="admin-articles-list"></div>
       </section>
     </div>
   </div>
@@ -150,17 +170,102 @@
           </div>
         </div>
         <div class="form-group">
+          <label for="artImage">Cover Image (Optional)</label>
+          <div class="upload-row">
+            <input type="text" id="artImage" placeholder="Paste image URL or upload from device" />
+            <label class="top-btn upload-btn" for="artImageFile">
+              <i class="fas fa-upload"></i> Upload
+              <input type="file" id="artImageFile" accept="image/*" hidden />
+            </label>
+          </div>
+          <div id="artImagePreview" class="img-preview" style="display:none;"></div>
+        </div>
+        <div class="form-group">
           <label for="artExcerpt">Short Excerpt (shown on card) *</label>
           <textarea id="artExcerpt" rows="2" placeholder="1-2 sentence summary..." required></textarea>
         </div>
         <div class="form-group">
           <label for="artContent">Article Content * <span class="hint">(Separate paragraphs with a blank line. Start a line with <code>## </code> for a subheading.)</span></label>
-          <textarea id="artContent" rows="10" placeholder="Write your article here..." required></textarea>
+          <textarea id="artContent" rows="8" placeholder="Write your article here..." required></textarea>
+        </div>
+        <div class="form-group">
+          <div class="aff-header">
+            <label>Affiliate / Recommended Links (Optional)</label>
+            <button type="button" id="addAffLinkBtn" class="top-btn"><i class="fas fa-plus"></i> Add Link</button>
+          </div>
+          <div id="affLinksContainer" class="aff-builder"></div>
         </div>
         <div class="admin-error" id="articleError" style="display:none;"></div>
         <div class="modal-actions">
           <button type="button" id="cancelArticleBtn" class="btn btn-secondary">Cancel</button>
           <button type="submit" id="saveArticleBtn" class="btn btn-primary"><i class="fas fa-save"></i> Save &amp; Publish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======= PRODUCT EDITOR MODAL ======= -->
+  <div class="admin-modal-overlay" id="productModal" role="dialog" aria-modal="true">
+    <div class="admin-modal-box">
+      <button type="button" class="booking-close" id="closeProductModal"><i class="fas fa-times"></i></button>
+      <h2 id="productModalHeading">Add Marketplace Product</h2>
+
+      <form id="productForm" class="admin-form">
+        <input type="hidden" id="prodId" />
+        <div class="form-group">
+          <label for="prodTitle">Product Name *</label>
+          <input type="text" id="prodTitle" placeholder="e.g. Malta Student Guide or Hoodie" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="prodCategory">Category *</label>
+            <select id="prodCategory">
+              <option value="course">Courses &amp; Guides</option>
+              <option value="merch">Merchandise</option>
+              <option value="digital">Digital Tools</option>
+              <option value="service">Services</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="prodPrice">Price *</label>
+            <input type="text" id="prodPrice" placeholder="e.g. €29, $19, Free" required />
+          </div>
+          <div class="form-group">
+            <label for="prodStatus">Availability Status *</label>
+            <select id="prodStatus">
+              <option value="Available">Available</option>
+              <option value="Coming Soon">Coming Soon</option>
+              <option value="Sold Out">Sold Out</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="prodImage">Product Image (Optional)</label>
+          <div class="upload-row">
+            <input type="text" id="prodImage" placeholder="Paste image URL or upload from device" />
+            <label class="top-btn upload-btn" for="prodImageFile">
+              <i class="fas fa-upload"></i> Upload
+              <input type="file" id="prodImageFile" accept="image/*" hidden />
+            </label>
+          </div>
+          <div id="prodImagePreview" class="img-preview" style="display:none;"></div>
+        </div>
+        <div class="form-group">
+          <label for="prodBuyUrl">Payment / Checkout Link (Optional <span class="hint">— leave blank until payment gateway is linked</span>)</label>
+          <input type="url" id="prodBuyUrl" placeholder="https://buy.stripe.com/... or Gumroad/PayPal link" />
+        </div>
+        <div class="form-group">
+          <label for="prodDesc">Product Description *</label>
+          <textarea id="prodDesc" rows="3" placeholder="Describe what the customer gets..." required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="prodHighlights">Key Highlights <span class="hint">(One per line)</span></label>
+          <textarea id="prodHighlights" rows="3" placeholder="Instant PDF Download&#10;Lifetime Updates"></textarea>
+        </div>
+        <div class="admin-error" id="productError" style="display:none;"></div>
+        <div class="modal-actions">
+          <button type="button" id="cancelProductBtn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Product</button>
         </div>
       </form>
     </div>
