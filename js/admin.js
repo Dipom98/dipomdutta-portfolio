@@ -55,6 +55,7 @@ async function apiCall(action, method = 'GET', body = null) {
 
 function esc(str) {
   return String(str ?? '')
+    .replace(/&amp;/g, '&')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')

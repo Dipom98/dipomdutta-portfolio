@@ -139,7 +139,7 @@ function ensureStorage(): void {
                 'id'            => 'student-investing-mindset',
                 'category'      => 'finance',
                 'categoryLabel' => 'Finance',
-                'title'         => 'How to Think About Money &amp; Investing in Your 20s',
+                'title'         => 'How to Think About Money & Investing in Your 20s',
                 'date'          => 'Nov 2026',
                 'readTime'      => '4 min read',
                 'excerpt'       => 'You do not need a massive salary to start building financial discipline. Here is how I approach stocks, mutual funds, and side hustles.',
