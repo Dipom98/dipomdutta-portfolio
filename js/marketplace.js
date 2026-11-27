@@ -99,6 +99,38 @@ function statusClass(status) {
   return 'mp-st-available';
 }
 
+function productShareUrl(id) {
+  return `${window.location.origin}/marketplace/${encodeURIComponent(id)}`;
+}
+
+async function shareProductLink(title, url, btn) {
+  if (navigator.share) {
+    try {
+      await navigator.share({ title, url });
+      return;
+    } catch (_) {}
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+  } catch (_) {
+    const ta = document.createElement('textarea');
+    ta.value = url;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+  }
+  if (btn) {
+    const orig = btn.innerHTML;
+    btn.classList.add('copied');
+    btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = orig;
+    }, 2000);
+  }
+}
+
 function renderProducts() {
   const q = searchQ.trim().toLowerCase();
   const list = productsData.filter(p => {
@@ -133,22 +165,32 @@ function renderProducts() {
         <h3 class="mp-title">${p.title}</h3>
         <p class="mp-desc">${p.description}</p>
         <div class="mp-footer">
-          <span>View Details</span>
-          <i class="fas fa-arrow-right"></i>
+          <button type="button" class="share-btn mp-share-btn" data-id="${p.id}" aria-label="Share product">
+            <i class="fas fa-share-alt"></i> Share
+          </button>
+          <span>View Details <i class="fas fa-arrow-right"></i></span>
         </div>
       </div>
     </article>
   `).join('');
 
+  mpGrid.querySelectorAll('.mp-share-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const prod = productsData.find(x => x.id === btn.dataset.id);
+      if (prod) shareProductLink(prod.title, productShareUrl(prod.id), btn);
+    });
+  });
+
   mpGrid.querySelectorAll('.mp-card').forEach(card => {
     card.addEventListener('click', () => {
       const prod = productsData.find(x => x.id === card.dataset.id);
-      if (prod) openProductModal(prod);
+      if (prod) openProductModal(prod, true);
     });
   });
 }
 
-function openProductModal(p) {
+function openProductModal(p, pushHistory = false) {
   const media = document.getElementById('mpModalMedia');
   media.innerHTML = p.image
     ? `<img src="${p.image}" alt="${p.title}" />`
@@ -168,11 +210,17 @@ function openProductModal(p) {
   hlEl.innerHTML = highlights.map(h => `<li><i class="fas fa-check-circle"></i> <span>${h}</span></li>`).join('');
 
   const actionsEl = document.getElementById('mpModalActions');
+  const shareBtnHtml = `
+    <button type="button" class="btn btn-secondary" id="mpModalShareBtn">
+      <i class="fas fa-share-alt"></i> Share Product
+    </button>
+  `;
   if (p.buyUrl && p.status !== 'Sold Out') {
     actionsEl.innerHTML = `
       <a href="${p.buyUrl}" target="_blank" rel="noopener" class="btn btn-primary">
         <i class="fas fa-shopping-cart"></i> Buy Now (${p.price})
       </a>
+      ${shareBtnHtml}
     `;
   } else {
     const mailHref = `mailto:support@dipomdutta.com?subject=${encodeURIComponent(`Marketplace Inquiry: ${p.title}`)}`;
@@ -180,18 +228,48 @@ function openProductModal(p) {
       <a href="${mailHref}" class="btn btn-primary">
         <i class="fas fa-envelope"></i> Request / Pre-Order via Email
       </a>
+      ${shareBtnHtml}
       <p class="mp-payment-note">Online card checkout is being integrated soon. You can reserve or ask about this item directly via email.</p>
     `;
+  }
+
+  document.getElementById('mpModalShareBtn').addEventListener('click', (e) => {
+    shareProductLink(p.title, productShareUrl(p.id), e.currentTarget);
+  });
+
+  if (pushHistory && window.history && window.history.pushState) {
+    window.history.pushState({ productId: p.id }, '', `/marketplace/${encodeURIComponent(p.id)}`);
   }
 
   document.body.style.overflow = 'hidden';
   modalOverlay.classList.add('open');
 }
 
-function closeProductModal() {
+function closeProductModal(pushHistory = true) {
   modalOverlay.classList.remove('open');
   document.body.style.overflow = '';
+  if (pushHistory && window.history && window.history.pushState && window.location.pathname.startsWith('/marketplace/')) {
+    window.history.pushState({}, '', '/marketplace');
+  }
 }
+
+function checkDeepLinkProduct() {
+  const m = window.location.pathname.match(/^\/marketplace\/([^/]+)\/?$/);
+  if (!m) return;
+  const slug = decodeURIComponent(m[1]);
+  const found = productsData.find(p => p.id === slug);
+  if (found) openProductModal(found, false);
+}
+
+window.addEventListener('popstate', () => {
+  const m = window.location.pathname.match(/^\/marketplace\/([^/]+)\/?$/);
+  if (m) {
+    const found = productsData.find(p => p.id === decodeURIComponent(m[1]));
+    if (found) openProductModal(found, false);
+  } else {
+    closeProductModal(false);
+  }
+});
 
 filterBtns.forEach(btn => {
   btn.addEventListener('click', () => {
@@ -217,6 +295,7 @@ document.addEventListener('keydown', (e) => {
 
 async function loadProducts() {
   renderProducts();
+  checkDeepLinkProduct();
   try {
     const res = await fetch('api/portal.php?action=products', { cache: 'no-store' });
     if (!res.ok) return;
@@ -224,6 +303,7 @@ async function loadProducts() {
     if (Array.isArray(data.products)) {
       productsData = data.products;
       renderProducts();
+      checkDeepLinkProduct();
     }
   } catch (_) {
     // Fallback to demo items on static preview

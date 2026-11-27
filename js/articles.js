@@ -101,6 +101,38 @@ document.querySelectorAll('.nav-link').forEach(l => l.addEventListener('click', 
 
 if (yearEl) yearEl.textContent = new Date().getFullYear();
 
+function articleShareUrl(id) {
+  return `${window.location.origin}/articles/${encodeURIComponent(id)}`;
+}
+
+async function shareLink(title, url, btn) {
+  if (navigator.share) {
+    try {
+      await navigator.share({ title, url });
+      return;
+    } catch (_) {}
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+  } catch (_) {
+    const ta = document.createElement('textarea');
+    ta.value = url;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+  }
+  if (btn) {
+    const orig = btn.innerHTML;
+    btn.classList.add('copied');
+    btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = orig;
+    }, 2000);
+  }
+}
+
 /* ——— Render Articles ——— */
 function renderArticles() {
   const q = currentQuery.trim().toLowerCase();
@@ -131,24 +163,49 @@ function renderArticles() {
       <p class="art-card-excerpt">${a.excerpt}</p>
       <div class="art-card-footer">
         <span><i class="far fa-calendar-alt"></i> ${a.date}</span>
-        <span class="art-read-more">Read Post <i class="fas fa-arrow-right"></i></span>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button type="button" class="share-btn art-share-btn" data-id="${a.id}" aria-label="Share article">
+            <i class="fas fa-share-alt"></i> Share
+          </button>
+          <span class="art-read-more">Read <i class="fas fa-arrow-right"></i></span>
+        </div>
       </div>
     </article>
   `).join('');
 
+  artGrid.querySelectorAll('.art-share-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const article = articlesData.find(item => item.id === btn.dataset.id);
+      if (article) shareLink(article.title.replace(/&amp;/g, '&'), articleShareUrl(article.id), btn);
+    });
+  });
+
   artGrid.querySelectorAll('.art-card').forEach(card => {
     card.addEventListener('click', () => {
       const article = articlesData.find(item => item.id === card.dataset.id);
-      if (article) openArticle(article);
+      if (article) openArticle(article, true);
     });
   });
 }
 
-function openArticle(article) {
+function openArticle(article, pushHistory = false) {
   modalCat.className = `art-cat-pill cat-${article.category}`;
   modalCat.textContent = article.categoryLabel;
   modalTitle.innerHTML = article.title;
-  modalMeta.textContent = `${article.date} • ${article.readTime} • By Dipom Dutta`;
+  modalMeta.innerHTML = `
+    <span>${article.date} • ${article.readTime} • By Dipom Dutta</span>
+    <button type="button" class="share-btn" id="artModalShareBtn" style="margin-left:12px;">
+      <i class="fas fa-share-alt"></i> Share Article
+    </button>
+  `;
+  document.getElementById('artModalShareBtn').addEventListener('click', (e) => {
+    shareLink(article.title.replace(/&amp;/g, '&'), articleShareUrl(article.id), e.currentTarget);
+  });
+
+  if (pushHistory && window.history && window.history.pushState) {
+    window.history.pushState({ articleId: article.id }, '', `/articles/${encodeURIComponent(article.id)}`);
+  }
 
   if (article.image) {
     modalImg.src = article.image;
@@ -186,10 +243,31 @@ function openArticle(article) {
   modalOverlay.classList.add('open');
 }
 
-function closeArticle() {
+function closeArticle(pushHistory = true) {
   modalOverlay.classList.remove('open');
   document.body.style.overflow = '';
+  if (pushHistory && window.history && window.history.pushState && window.location.pathname.startsWith('/articles/')) {
+    window.history.pushState({}, '', '/articles');
+  }
 }
+
+function checkDeepLinkArticle() {
+  const m = window.location.pathname.match(/^\/articles\/([^/]+)\/?$/);
+  if (!m) return;
+  const slug = decodeURIComponent(m[1]);
+  const found = articlesData.find(a => a.id === slug);
+  if (found) openArticle(found, false);
+}
+
+window.addEventListener('popstate', () => {
+  const m = window.location.pathname.match(/^\/articles\/([^/]+)\/?$/);
+  if (m) {
+    const found = articlesData.find(a => a.id === decodeURIComponent(m[1]));
+    if (found) openArticle(found, false);
+  } else {
+    closeArticle(false);
+  }
+});
 
 filterBtns.forEach(btn => {
   btn.addEventListener('click', () => {
@@ -198,6 +276,7 @@ filterBtns.forEach(btn => {
     currentCat = btn.dataset.cat;
     async function loadArticles() {
   renderArticles();
+  checkDeepLinkArticle();
   try {
     const res = await fetch('api/portal.php?action=articles', { cache: 'no-store' });
     if (!res.ok) return;
@@ -205,6 +284,7 @@ filterBtns.forEach(btn => {
     if (Array.isArray(data.articles)) {
       articlesData = data.articles;
       renderArticles();
+      checkDeepLinkArticle();
     }
   } catch (_) {
     // Static fallback if PHP is not running (e.g. GitHub Pages)
@@ -219,6 +299,7 @@ artSearch.addEventListener('input', (e) => {
   currentQuery = e.target.value;
   async function loadArticles() {
   renderArticles();
+  checkDeepLinkArticle();
   try {
     const res = await fetch('api/portal.php?action=articles', { cache: 'no-store' });
     if (!res.ok) return;
@@ -226,6 +307,7 @@ artSearch.addEventListener('input', (e) => {
     if (Array.isArray(data.articles)) {
       articlesData = data.articles;
       renderArticles();
+      checkDeepLinkArticle();
     }
   } catch (_) {
     // Static fallback if PHP is not running (e.g. GitHub Pages)
@@ -245,6 +327,7 @@ document.addEventListener('keydown', (e) => {
 
 async function loadArticles() {
   renderArticles();
+  checkDeepLinkArticle();
   try {
     const res = await fetch('api/portal.php?action=articles', { cache: 'no-store' });
     if (!res.ok) return;
@@ -252,6 +335,7 @@ async function loadArticles() {
     if (Array.isArray(data.articles)) {
       articlesData = data.articles;
       renderArticles();
+      checkDeepLinkArticle();
     }
   } catch (_) {
     // Static fallback if PHP is not running (e.g. GitHub Pages)

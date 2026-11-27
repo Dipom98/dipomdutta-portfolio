@@ -163,6 +163,38 @@ function renderCards(videos, channelKey) {
     return;
   }
 
+function videoShareUrl(channelKey, videoId) {
+  return `${window.location.origin}/channels/${encodeURIComponent(channelKey)}/${encodeURIComponent(videoId)}`;
+}
+
+async function shareVideoLink(title, url, btn) {
+  if (navigator.share) {
+    try {
+      await navigator.share({ title, url });
+      return;
+    } catch (_) {}
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+  } catch (_) {
+    const ta = document.createElement('textarea');
+    ta.value = url;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+  }
+  if (btn) {
+    const orig = btn.innerHTML;
+    btn.classList.add('copied');
+    btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = orig;
+    }, 2000);
+  }
+}
+
   videoGrid.innerHTML = videos.map((v, i) => `
     <article class="video-card reveal" style="transition-delay:${i * 0.06}s" data-idx="${i}" data-channel="${channelKey}">
       <div class="card-thumb">
@@ -184,18 +216,30 @@ function renderCards(videos, channelKey) {
         <p class="card-summary ${!v.summary ? 'no-summary' : ''}">
           ${v.summary || 'No description available for this video.'}
         </p>
-        <div class="card-watch-btn">
-          <i class="fas fa-play-circle"></i> Watch Video <i class="fas fa-arrow-right"></i>
+        <div class="card-watch-btn" style="justify-content:space-between;">
+          <span><i class="fas fa-play-circle"></i> Watch Video <i class="fas fa-arrow-right"></i></span>
+          <button type="button" class="share-btn vid-share-btn" data-idx="${i}" aria-label="Share video">
+            <i class="fas fa-share-alt"></i> Share
+          </button>
         </div>
       </div>
     </article>
   `).join('');
 
+  videoGrid.querySelectorAll('.vid-share-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const idx = parseInt(btn.dataset.idx, 10);
+      const v = videos[idx];
+      if (v) shareVideoLink(v.title, videoShareUrl(channelKey, v.id), btn);
+    });
+  });
+
   // Attach click handlers
   videoGrid.querySelectorAll('.video-card').forEach(card => {
     card.addEventListener('click', () => {
       const idx = parseInt(card.dataset.idx, 10);
-      openModal(videos[idx], channelKey);
+      openModal(videos[idx], channelKey, true);
     });
   });
 
@@ -281,7 +325,7 @@ document.querySelectorAll('.ch-tab').forEach(tab => {
 });
 
 /* ——— Modal open ——— */
-function openModal(video, channelKey) {
+function openModal(video, channelKey, pushHistory = false) {
   const ch = CHANNELS[channelKey];
 
   // Set iframe src with autoplay
@@ -294,8 +338,20 @@ function openModal(video, channelKey) {
   // Title
   modalTitle.textContent = video.title;
 
-  // Meta
-  modalMeta.textContent = `Published ${fmtDate(video.pubDate)}`;
+  // Meta + Share button
+  modalMeta.innerHTML = `
+    <span>Published ${fmtDate(video.pubDate)}</span>
+    <button type="button" class="share-btn" id="vidModalShareBtn" style="margin-left:12px;">
+      <i class="fas fa-share-alt"></i> Share Video
+    </button>
+  `;
+  document.getElementById('vidModalShareBtn').addEventListener('click', (e) => {
+    shareVideoLink(video.title, videoShareUrl(channelKey, video.id), e.currentTarget);
+  });
+
+  if (pushHistory && window.history && window.history.pushState) {
+    window.history.pushState({ channelKey, videoId: video.id }, '', `/channels/${encodeURIComponent(channelKey)}/${encodeURIComponent(video.id)}`);
+  }
 
   // Summary (full description in modal, truncated on card)
   const fullSummary = makeSummary(video.description, 1200);
@@ -311,22 +367,40 @@ function openModal(video, channelKey) {
 }
 
 /* ——— Modal close ——— */
-function closeModal() {
+function closeModal(pushHistory = true) {
   modalOverlay.classList.remove('open');
   document.body.style.overflow = '';
   // Stop video — clear src then restore empty
   modalIframe.src = '';
+  if (pushHistory && window.history && window.history.pushState && /^\/channels\/[^/]+\/[^/]+/.test(window.location.pathname)) {
+    window.history.pushState({}, '', '/channels');
+  }
 }
 
-modalClose.addEventListener('click', closeModal);
+modalClose.addEventListener('click', () => closeModal(true));
 modalOverlay.addEventListener('click', (e) => {
-  if (e.target === modalOverlay) closeModal();
+  if (e.target === modalOverlay) closeModal(true);
 });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && modalOverlay.classList.contains('open')) closeModal();
+  if (e.key === 'Escape' && modalOverlay.classList.contains('open')) closeModal(true);
 });
 
-/* ——— Kick off ——— */
-loadTab('abroad');
+/* ——— Kick off (support /channels/<channel>/<videoId> deep-links) ——— */
+async function initChannels() {
+  const m = window.location.pathname.match(/^\/channels\/([^/]+)\/([^/]+)\/?$/);
+  if (m && CHANNELS[m[1]]) {
+    const chKey = m[1];
+    const vidId = decodeURIComponent(m[2]);
+    activeTab = chKey;
+    document.querySelectorAll('.ch-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === chKey));
+    await loadTab(chKey);
+    const found = (videoCache[chKey] || []).find(v => v.id === vidId);
+    if (found) openModal(found, chKey, false);
+    return;
+  }
+  loadTab('abroad');
+}
+
+initChannels();
 
 console.log('%c 📺 dipomdutta.com/channels — Built from Malta 🇲🇹', 'color:#8b5cf6;font-weight:bold;');

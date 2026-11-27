@@ -379,6 +379,14 @@ if (new URLSearchParams(window.location.search).get('book') === '1') {
   openBookingModal();
 }
 
+// Smoothly scroll to contact section when visiting /contact
+if (window.location.pathname.replace(/\/+$/, '') === '/contact') {
+  const contactEl = document.getElementById('contact');
+  if (contactEl) {
+    setTimeout(() => contactEl.scrollIntoView({ behavior: 'smooth' }), 120);
+  }
+}
+
 /* ——— Footer year ——— */
 const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = new Date().getFullYear();

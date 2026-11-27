@@ -3,7 +3,7 @@
   AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json image/svg+xml
 </IfModule>
 
-# Browser caching for static assets
+# Browser caching
 <IfModule mod_expires.c>
   ExpiresActive On
   ExpiresByType image/jpeg "access plus 1 year"
@@ -21,5 +21,30 @@
   </FilesMatch>
 </IfModule>
 
-# Clean defaults
+# Clean URLs (remove .html and support item sub-URLs)
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Redirect /index.html and *.html to clean URLs (GET requests only)
+  RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
+  RewriteRule ^index\.html$ / [R=301,L]
+
+  RewriteCond %{THE_REQUEST} \s/+([a-zA-Z0-9_-]+)\.html[\s?] [NC]
+  RewriteRule ^([a-zA-Z0-9_-]+)\.html$ /$1 [R=301,L]
+
+  # Top-level clean routes
+  RewriteRule ^about/?$ about.html [L]
+  RewriteRule ^channels/?$ channels.html [L]
+  RewriteRule ^articles/?$ articles.html [L]
+  RewriteRule ^marketplace/?$ marketplace.html [L]
+  RewriteRule ^admin/?$ admin.html [L]
+  RewriteRule ^contact/?$ index.html [L]
+
+  # Item deep-link sub-URLs
+  RewriteRule ^articles/([^/]+)/?$ articles.html [L]
+  RewriteRule ^marketplace/([^/]+)/?$ marketplace.html [L]
+  RewriteRule ^channels/([^/]+)/([^/]+)/?$ channels.html [L]
+</IfModule>
+
 DirectoryIndex index.html
