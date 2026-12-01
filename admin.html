@@ -12,8 +12,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
-  <link rel="stylesheet" href="css/style.css?v=2" />
-  <link rel="stylesheet" href="css/admin.css?v=2" />
+  <link rel="stylesheet" href="css/style.css?v=4" />
+  <link rel="stylesheet" href="css/admin.css?v=4" />
 </head>
 <body>
 
@@ -54,6 +54,7 @@
         <div class="admin-top-actions">
           <a href="/articles" target="_blank" class="top-btn"><i class="fas fa-newspaper"></i> Articles</a>
           <a href="/marketplace" target="_blank" class="top-btn"><i class="fas fa-store"></i> Store</a>
+          <a href="/ideas" target="_blank" class="top-btn"><i class="fas fa-lightbulb"></i> Ideas</a>
           <button type="button" id="openPassModalBtn" class="top-btn"><i class="fas fa-key"></i> Password</button>
           <button type="button" id="logoutBtn" class="top-btn top-btn-danger"><i class="fas fa-sign-out-alt"></i> Logout</button>
         </div>
@@ -83,6 +84,10 @@
           <span class="a-stat-label">Store Items</span>
           <strong id="statTotalProducts" class="text-amber">0</strong>
         </div>
+        <div class="a-stat">
+          <span class="a-stat-label">Ideas</span>
+          <strong id="statTotalIdeas" class="text-purple">0</strong>
+        </div>
       </div>
 
       <!-- Tabs -->
@@ -95,6 +100,9 @@
         </button>
         <button type="button" class="a-tab" data-tab="marketplace">
           <i class="fas fa-store"></i> Marketplace
+        </button>
+        <button type="button" class="a-tab" data-tab="ideas">
+          <i class="fas fa-lightbulb"></i> Ideas Lab
         </button>
       </div>
 
@@ -136,6 +144,18 @@
         </div>
 
         <div id="adminProductsList" class="admin-articles-list"></div>
+      </section>
+
+      <!-- TAB 4: IDEAS -->
+      <section id="tabIdeas" class="admin-panel" style="display:none;">
+        <div class="panel-toolbar">
+          <h2>Manage Ideas Lab</h2>
+          <button type="button" id="newIdeaBtn" class="btn btn-primary">
+            <i class="fas fa-plus"></i> New Idea
+          </button>
+        </div>
+
+        <div id="adminIdeasList" class="admin-articles-list"></div>
       </section>
     </div>
   </div>
@@ -272,6 +292,63 @@
     </div>
   </div>
 
+  <!-- ======= IDEA EDITOR MODAL ======= -->
+  <div class="admin-modal-overlay" id="ideaModal" role="dialog" aria-modal="true">
+    <div class="admin-modal-box">
+      <button type="button" class="booking-close" id="closeIdeaModal"><i class="fas fa-times"></i></button>
+      <h2 id="ideaModalHeading">New Idea</h2>
+
+      <form id="ideaForm" class="admin-form">
+        <input type="hidden" id="ideaId" />
+        <div class="form-group">
+          <label for="ideaTitle">Idea Title *</label>
+          <input type="text" id="ideaTitle" placeholder="e.g. AI Resume Checker for International Students" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="ideaCategory">Category *</label>
+            <select id="ideaCategory">
+              <option value="business">Business / SaaS</option>
+              <option value="app">App / Software</option>
+              <option value="website">Website / Platform</option>
+              <option value="ai">AI / Automation</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="ideaStatus">Current Status *</label>
+            <select id="ideaStatus">
+              <option value="Open Idea">Open Idea</option>
+              <option value="Looking for Collaborators">Looking for Collaborators</option>
+              <option value="Prototype Built">Prototype Built</option>
+              <option value="Live & Ready to Try">Live &amp; Ready to Try</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="ideaSummary">Short Summary *</label>
+          <textarea id="ideaSummary" rows="2" placeholder="1-2 sentence overview shown on the Ideas card..." required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="ideaDetails">Full Idea Breakdown *</label>
+          <textarea id="ideaDetails" rows="5" placeholder="Explain the problem, solution, target audience, and how it works..." required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="ideaInstructions">Instructions to Use / Try It (Optional <span class="hint">— if you already built something on this idea</span>)</label>
+          <textarea id="ideaInstructions" rows="4" placeholder="1. Open the link below&#10;2. Sign in or test with demo data..."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="ideaLiveUrl">Live Link URL (Optional)</label>
+          <input type="url" id="ideaLiveUrl" placeholder="https://..." />
+        </div>
+        <div class="admin-error" id="ideaError" style="display:none;"></div>
+        <div class="modal-actions">
+          <button type="button" id="cancelIdeaBtn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Idea</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ======= CHANGE PASSWORD MODAL ======= -->
   <div class="admin-modal-overlay" id="passModal" role="dialog" aria-modal="true">
     <div class="admin-modal-box admin-modal-sm">
@@ -293,6 +370,6 @@
     </div>
   </div>
 
-  <script defer src="js/admin.js?v=2"></script>
+  <script defer src="js/admin.js?v=4"></script>
 </body>
 </html>

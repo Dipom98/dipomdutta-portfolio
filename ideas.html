@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <base href="/" />
+  <title>Ideas Lab | Dipom Dutta</title>
+  <meta name="description" content="Open business, app, and website ideas by Dipom Dutta. Copy any idea to build, try live prototypes, or collaborate together." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" /></noscript>
+
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" /></noscript>
+
+  <link rel="stylesheet" href="css/style.css?v=4" />
+  <link rel="stylesheet" href="css/ideas.css?v=4" />
+</head>
+<body>
+
+  <!-- ======= NAVBAR ======= -->
+  <nav class="navbar scrolled" id="navbar">
+    <div class="nav-container">
+      <a href="/" class="nav-logo">Dipom<span class="logo-dot">.</span></a>
+      <ul class="nav-menu" id="navMenu">
+        <li><a href="/"            class="nav-link">Home</a></li>
+        <li><a href="/about"       class="nav-link">About</a></li>
+        <li><a href="/channels"    class="nav-link">Channels</a></li>
+        <li><a href="/articles"    class="nav-link">Articles</a></li>
+        <li><a href="/marketplace" class="nav-link">Marketplace</a></li>
+        <li><a href="/ideas"       class="nav-link active">Ideas</a></li>
+        <li><a href="/contact"     class="nav-link">Contact</a></li>
+      </ul>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ======= PAGE HERO ======= -->
+  <section class="idea-hero">
+    <div class="idea-hero-bg">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="grid-overlay"></div>
+    </div>
+    <div class="container idea-hero-content">
+      <span class="section-tag"><i class="fas fa-lightbulb"></i> Open Ideas Lab</span>
+      <h1 class="idea-hero-title">My Random <span class="gradient-text">Ideas</span></h1>
+      <p class="idea-hero-sub">Business, app, and website concepts. Copy any idea to build yourself, try my prototypes, or collaborate with me.</p>
+    </div>
+  </section>
+
+  <!-- ======= IDEAS MAIN ======= -->
+  <section class="idea-main">
+    <div class="container">
+      <div class="idea-controls">
+        <div class="idea-filters" id="ideaFilters">
+          <button type="button" class="filter-btn active" data-cat="all">All Ideas</button>
+          <button type="button" class="filter-btn" data-cat="business">Business / SaaS</button>
+          <button type="button" class="filter-btn" data-cat="app">App / Software</button>
+          <button type="button" class="filter-btn" data-cat="website">Website / Platform</button>
+          <button type="button" class="filter-btn" data-cat="ai">AI / Automation</button>
+        </div>
+        <div class="idea-search">
+          <i class="fas fa-search"></i>
+          <input type="text" id="ideaSearch" placeholder="Search ideas..." aria-label="Search ideas" />
+        </div>
+      </div>
+
+      <div class="idea-grid" id="ideaGrid"></div>
+
+      <div class="idea-empty" id="ideaEmpty" style="display:none;">
+        <i class="fas fa-lightbulb"></i>
+        <h3>No matching ideas found</h3>
+        <p>Try another category or clear your search.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= IDEA DETAIL MODAL ======= -->
+  <div class="idea-modal-overlay" id="ideaModalOverlay" role="dialog" aria-modal="true" aria-labelledby="ideaModalTitle">
+    <div class="idea-modal-box">
+      <button type="button" class="booking-close" id="ideaModalClose" aria-label="Close idea">
+        <i class="fas fa-times"></i>
+      </button>
+
+      <div class="idea-modal-head">
+        <div class="idea-badges-row">
+          <span class="idea-cat-pill" id="ideaModalCat"></span>
+          <span class="idea-status-pill" id="ideaModalStatus"></span>
+          <span class="idea-open-pill" id="ideaModalOpenBadge" style="display:none;"><i class="fas fa-code-branch"></i> Open to Copy</span>
+        </div>
+        <h2 class="idea-modal-title" id="ideaModalTitle"></h2>
+        <p class="idea-modal-summary" id="ideaModalSummary"></p>
+      </div>
+
+      <div class="idea-modal-section">
+        <h4><i class="fas fa-file-alt"></i> Full Idea Breakdown</h4>
+        <div class="idea-modal-details" id="ideaModalDetails"></div>
+      </div>
+
+      <div class="idea-modal-section idea-instructions-box" id="ideaInstructionsBox" style="display:none;">
+        <h4><i class="fas fa-terminal"></i> How to Use / Try It</h4>
+        <div class="idea-instructions-text" id="ideaModalInstructions"></div>
+      </div>
+
+      <div class="idea-modal-actions" id="ideaModalActions"></div>
+
+      <!-- Inline Collaborate Form -->
+      <div class="collab-box" id="collabBox" style="display:none;">
+        <h4><i class="fas fa-handshake"></i> Collaborate on This Idea</h4>
+        <form id="collabForm" class="collab-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="colName">Your Name *</label>
+              <input type="text" id="colName" placeholder="Your name" required />
+            </div>
+            <div class="form-group">
+              <label for="colContact">Email or WhatsApp *</label>
+              <input type="text" id="colContact" placeholder="Email or +phone" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="colMessage">How would you like to collaborate? *</label>
+            <textarea id="colMessage" rows="3" placeholder="Tell me your skills, role, or how we can build this together..." required></textarea>
+          </div>
+          <div class="collab-feedback" id="collabFeedback" style="display:none;"></div>
+          <div class="collab-btns">
+            <button type="button" id="collabCancelBtn" class="btn btn-secondary">Cancel</button>
+            <button type="submit" id="collabSubmitBtn" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Send Proposal</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= FOOTER ======= -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <a href="/" class="footer-logo">Dipom<span class="gradient-text">.</span></a>
+        <p class="footer-tagline">IT for Business student in Malta | Finance &amp; Abroad Creator</p>
+        <div class="footer-socials">
+          <a href="https://www.youtube.com/@dipomabroad" target="_blank" rel="noopener" title="DIPOM Abroad"><i class="fab fa-youtube"></i></a>
+          <a href="https://www.youtube.com/@dipomtalks"  target="_blank" rel="noopener" title="DIPOM Talks"><i class="fab fa-youtube"></i></a>
+          <a href="https://www.instagram.com/dipom_talks/" target="_blank" rel="noopener" title="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="https://www.linkedin.com/in/dipom-dutta-759b48179/" target="_blank" rel="noopener" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+          <a href="mailto:support@dipomdutta.com" title="Email"><i class="fas fa-envelope"></i></a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; <span id="year"></span> Dipom Dutta. All rights reserved.</p>
+        <p>Made with <span class="heart">❤️</span> from Malta 🇲🇹</p>
+      </div>
+    </div>
+  </footer>
+
+  <script defer src="js/ideas.js?v=4"></script>
+</body>
+</html>

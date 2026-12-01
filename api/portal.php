@@ -22,6 +22,7 @@ const AUTH_FILE     = DATA_DIR . '/auth.json';
 const ARTICLES_FILE = DATA_DIR . '/articles.json';
 const BOOKINGS_FILE = DATA_DIR . '/bookings.json';
 const PRODUCTS_FILE = DATA_DIR . '/products.json';
+const IDEAS_FILE    = DATA_DIR . '/ideas.json';
 
 // Default credentials: username "dipom", bcrypt hash only (no plaintext in repo)
 const DEFAULT_USERNAME = 'dipom';
@@ -54,6 +55,51 @@ function ensureStorage(): void {
 
     if (!file_exists(BOOKINGS_FILE)) {
         file_put_contents(BOOKINGS_FILE, json_encode([], JSON_PRETTY_PRINT), LOCK_EX);
+    }
+
+    if (!file_exists(IDEAS_FILE)) {
+        $seedIdeas = [
+            [
+                'id'            => 'type-zero-local-voice',
+                'title'         => 'Type Zero: Local Voice Dictation & Meeting Note Taker',
+                'category'      => 'app',
+                'categoryLabel' => 'App / Software',
+                'status'        => 'Prototype Built',
+                'summary'       => 'A 100% local, privacy-first desktop dictation app with voice cloning and automatic meeting summaries — zero cloud subscriptions.',
+                'details'       => "Most dictation and AI meeting apps charge $15-$30/month and upload all your private audio to the cloud.\n\nType Zero runs speech-to-text and voice models locally on your own machine so students, creators, and professionals can dictate notes, clone their voice for quick drafts, and summarize lectures or calls privately.",
+                'instructions'  => "1. Download the desktop test build once released in Marketplace.\n2. Press the global hotkey from any app to start dictating.\n3. Open the Meeting Notes tab to record and auto-summarize calls locally.",
+                'liveUrl'       => '',
+                'allowCopy'     => true,
+                'updatedAt'     => date('c'),
+            ],
+            [
+                'id'            => 'malta-student-housing-hub',
+                'title'         => 'Malta Student Roommate & Verified Housing Finder',
+                'category'      => 'website',
+                'categoryLabel' => 'Website / Platform',
+                'status'        => 'Open Idea',
+                'summary'       => 'A verified student-only platform for incoming international students in Malta to find trustworthy roommates and avoid rental scams.',
+                'details'       => "New international students arriving in Malta often struggle with Facebook rental groups, fake listings, and high agency fees.\n\nThis platform would verify student IDs/offer letters, match roommates by college and budget, and list verified shared rooms near campuses.",
+                'instructions'  => '',
+                'liveUrl'       => '',
+                'allowCopy'     => true,
+                'updatedAt'     => date('c'),
+            ],
+            [
+                'id'            => 'student-micro-investing-tracker',
+                'title'         => 'Student Micro-Investing & Side-Hustle Cashflow Tracker',
+                'category'      => 'business',
+                'categoryLabel' => 'Business / SaaS',
+                'status'        => 'Looking for Collaborators',
+                'summary'       => 'A simple mobile-first tracker helping students split part-time income into expenses, emergency funds, SIPs, and side-hustle reinvestment.',
+                'details'       => "Most budgeting apps are bloated or built for full-time corporate salaries. Students need a dead-simple tool that tracks irregular part-time shifts, side-hustle earnings, and automatic monthly SIP targets.",
+                'instructions'  => '',
+                'liveUrl'       => '',
+                'allowCopy'     => true,
+                'updatedAt'     => date('c'),
+            ],
+        ];
+        file_put_contents(IDEAS_FILE, json_encode($seedIdeas, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
     }
 
     if (!file_exists(PRODUCTS_FILE)) {
@@ -210,6 +256,16 @@ function productCategoryLabelFor(string $cat): string {
         'digital' => 'Digital Tools',
         'service' => 'Services',
         default   => 'Other',
+    };
+}
+
+function ideaCategoryLabelFor(string $cat): string {
+    return match ($cat) {
+        'business' => 'Business / SaaS',
+        'app'      => 'App / Software',
+        'website'  => 'Website / Platform',
+        'ai'       => 'AI / Automation',
+        default    => 'Random Idea',
     };
 }
 
@@ -588,6 +644,92 @@ switch ($action) {
             fn($p) => ($p['id'] ?? '') !== $id
         ));
         saveJsonFile(PRODUCTS_FILE, $products);
+        respond(['success' => true]);
+
+    /* ——— PUBLIC: List Ideas ——— */
+    case 'ideas':
+        $ideas = loadJsonFile(IDEAS_FILE);
+        respond(['ideas' => $ideas]);
+
+    /* ——— ADMIN: Create or Update Idea ——— */
+    case 'save_idea':
+        requireAuth();
+        if ($method !== 'POST') respond(['error' => 'Method not allowed'], 405);
+        $in = readJsonInput();
+
+        $id           = trim((string) ($in['id'] ?? ''));
+        $title        = trim((string) ($in['title'] ?? ''));
+        $category     = trim((string) ($in['category'] ?? 'business'));
+        $status       = trim((string) ($in['status'] ?? 'Open Idea'));
+        $summary      = trim((string) ($in['summary'] ?? ''));
+        $details      = trim((string) ($in['details'] ?? ''));
+        $instructions = trim((string) ($in['instructions'] ?? ''));
+        $liveUrl      = trim((string) ($in['liveUrl'] ?? ''));
+        $allowCopy    = isset($in['allowCopy']) ? (bool) $in['allowCopy'] : true;
+
+        if ($title === '' || $summary === '' || $details === '') {
+            respond(['error' => 'Title, summary, and full details are required'], 400);
+        }
+
+        $ideas    = loadJsonFile(IDEAS_FILE);
+        $catLabel = ideaCategoryLabelFor($category);
+
+        if ($id === '') {
+            $slug = strtolower(trim((string) preg_replace('/[^a-zA-Z0-9]+/', '-', $title), '-'));
+            $id = ($slug !== '' ? $slug : 'idea') . '-' . substr(bin2hex(random_bytes(3)), 0, 4);
+            $newIdea = [
+                'id'            => $id,
+                'title'         => $title,
+                'category'      => $category,
+                'categoryLabel' => $catLabel,
+                'status'        => $status,
+                'summary'       => $summary,
+                'details'       => $details,
+                'instructions'  => $instructions,
+                'liveUrl'       => $liveUrl,
+                'allowCopy'     => $allowCopy,
+                'updatedAt'     => date('c'),
+            ];
+            array_unshift($ideas, $newIdea);
+            saveJsonFile(IDEAS_FILE, $ideas);
+            respond(['success' => true, 'idea' => $newIdea]);
+        }
+
+        $updated = null;
+        foreach ($ideas as &$idea) {
+            if (($idea['id'] ?? '') === $id) {
+                $idea['title']         = $title;
+                $idea['category']      = $category;
+                $idea['categoryLabel'] = $catLabel;
+                $idea['status']        = $status;
+                $idea['summary']       = $summary;
+                $idea['details']       = $details;
+                $idea['instructions']  = $instructions;
+                $idea['liveUrl']       = $liveUrl;
+                $idea['allowCopy']     = $allowCopy;
+                $idea['updatedAt']     = date('c');
+                $updated = $idea;
+                break;
+            }
+        }
+        unset($idea);
+
+        if ($updated === null) respond(['error' => 'Idea not found'], 404);
+        saveJsonFile(IDEAS_FILE, $ideas);
+        respond(['success' => true, 'idea' => $updated]);
+
+    /* ——— ADMIN: Delete Idea ——— */
+    case 'delete_idea':
+        requireAuth();
+        if ($method !== 'POST') respond(['error' => 'Method not allowed'], 405);
+        $in = readJsonInput();
+        $id = trim((string) ($in['id'] ?? ''));
+
+        $ideas = array_values(array_filter(
+            loadJsonFile(IDEAS_FILE),
+            fn($item) => ($item['id'] ?? '') !== $id
+        ));
+        saveJsonFile(IDEAS_FILE, $ideas);
         respond(['success' => true]);
 
     default:

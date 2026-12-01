@@ -38,12 +38,14 @@
   RewriteRule ^channels/?$ channels.html [L]
   RewriteRule ^articles/?$ articles.html [L]
   RewriteRule ^marketplace/?$ marketplace.html [L]
+  RewriteRule ^ideas/?$ ideas.html [L]
   RewriteRule ^admin/?$ admin.html [L]
   RewriteRule ^contact/?$ index.html [L]
 
   # Item deep-link sub-URLs
   RewriteRule ^articles/([^/]+)/?$ articles.html [L]
   RewriteRule ^marketplace/([^/]+)/?$ marketplace.html [L]
+  RewriteRule ^ideas/([^/]+)/?$ ideas.html [L]
   RewriteRule ^channels/([^/]+)/([^/]+)/?$ channels.html [L]
 </IfModule>
 

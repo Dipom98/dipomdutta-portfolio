@@ -9,6 +9,7 @@ const API = 'api/portal.php';
 let allBookings = [];
 let allArticles = [];
 let allProducts = [];
+let allIdeas    = [];
 let activeBookingFilter = 'all';
 
 /* ——— Elements ——— */
@@ -21,9 +22,11 @@ const logoutBtn     = document.getElementById('logoutBtn');
 const bookingsList      = document.getElementById('bookingsList');
 const adminArticlesList = document.getElementById('adminArticlesList');
 const adminProductsList = document.getElementById('adminProductsList');
+const adminIdeasList    = document.getElementById('adminIdeasList');
 const tabBookings       = document.getElementById('tabBookings');
 const tabArticles       = document.getElementById('tabArticles');
 const tabMarketplace    = document.getElementById('tabMarketplace');
+const tabIdeas          = document.getElementById('tabIdeas');
 
 const articleModal        = document.getElementById('articleModal');
 const articleModalHeading = document.getElementById('articleModalHeading');
@@ -35,6 +38,11 @@ const productModal        = document.getElementById('productModal');
 const productModalHeading = document.getElementById('productModalHeading');
 const productForm         = document.getElementById('productForm');
 const productError        = document.getElementById('productError');
+
+const ideaModal        = document.getElementById('ideaModal');
+const ideaModalHeading = document.getElementById('ideaModalHeading');
+const ideaForm         = document.getElementById('ideaForm');
+const ideaError        = document.getElementById('ideaError');
 
 const passModal   = document.getElementById('passModal');
 const passForm    = document.getElementById('passForm');
@@ -86,7 +94,7 @@ function showLogin() {
 async function showDashboard() {
   loginView.style.display = 'none';
   dashboardView.style.display = 'block';
-  await Promise.all([loadBookings(), loadArticles(), loadProducts()]);
+  await Promise.all([loadBookings(), loadArticles(), loadProducts(), loadIdeas()]);
 }
 
 /* ——— Login / Logout ——— */
@@ -120,6 +128,7 @@ document.querySelectorAll('.a-tab').forEach(tab => {
     tabBookings.style.display    = key === 'bookings' ? 'block' : 'none';
     tabArticles.style.display    = key === 'articles' ? 'block' : 'none';
     tabMarketplace.style.display = key === 'marketplace' ? 'block' : 'none';
+    tabIdeas.style.display       = key === 'ideas' ? 'block' : 'none';
   });
 });
 
@@ -139,6 +148,7 @@ function updateStats() {
     allBookings.filter(b => b.status === 'Confirmed').length;
   document.getElementById('statTotalArticles').textContent = allArticles.length;
   document.getElementById('statTotalProducts').textContent = allProducts.length;
+  document.getElementById('statTotalIdeas').textContent = allIdeas.length;
 }
 
 function renderBookings() {
@@ -530,6 +540,103 @@ productForm.addEventListener('submit', async (e) => {
   } catch (err) {
     productError.textContent = err.message;
     productError.style.display = 'block';
+  }
+});
+
+/* ——— Ideas Lab ——— */
+async function loadIdeas() {
+  const data = await apiCall('ideas');
+  allIdeas = data.ideas || [];
+  updateStats();
+  renderAdminIdeas();
+}
+
+function renderAdminIdeas() {
+  if (!allIdeas.length) {
+    adminIdeasList.innerHTML = `<div class="empty-box">No ideas yet. Click "New Idea" to post your first idea.</div>`;
+    return;
+  }
+
+  adminIdeasList.innerHTML = allIdeas.map(item => `
+    <article class="a-art-card" data-id="${esc(item.id)}">
+      <div class="a-art-head">
+        <span class="admin-pill">${esc(item.categoryLabel || item.category)}</span>
+        <span style="font-size:.78rem;font-weight:700;color:var(--amber-lite);">${esc(item.status)}</span>
+      </div>
+      <h3>${esc(item.title)}</h3>
+      <p>${esc(item.summary)}</p>
+      <div class="a-art-actions">
+        <button type="button" class="btn btn-secondary btn-sm idea-edit-btn"><i class="fas fa-edit"></i> Edit</button>
+        <button type="button" class="btn-danger-icon idea-del-btn" title="Delete idea"><i class="fas fa-trash"></i></button>
+      </div>
+    </article>
+  `).join('');
+
+  adminIdeasList.querySelectorAll('.a-art-card').forEach(card => {
+    const id = card.dataset.id;
+    card.querySelector('.idea-edit-btn').addEventListener('click', () => {
+      const item = allIdeas.find(x => x.id === id);
+      if (item) openIdeaModal(item);
+    });
+    card.querySelector('.idea-del-btn').addEventListener('click', async () => {
+      if (!confirm('Delete this idea?')) return;
+      await apiCall('delete_idea', 'POST', { id });
+      await loadIdeas();
+    });
+  });
+}
+
+function openIdeaModal(item = null) {
+  ideaError.style.display = 'none';
+  if (item) {
+    ideaModalHeading.textContent = 'Edit Idea';
+    document.getElementById('ideaId').value           = item.id;
+    document.getElementById('ideaTitle').value        = item.title;
+    document.getElementById('ideaCategory').value     = item.category || 'business';
+    document.getElementById('ideaStatus').value       = item.status || 'Open Idea';
+    document.getElementById('ideaSummary').value      = item.summary || '';
+    document.getElementById('ideaDetails').value      = item.details || '';
+    document.getElementById('ideaInstructions').value = item.instructions || '';
+    document.getElementById('ideaLiveUrl').value      = item.liveUrl || '';
+  } else {
+    ideaModalHeading.textContent = 'New Idea';
+    ideaForm.reset();
+    document.getElementById('ideaId').value = '';
+  }
+  ideaModal.classList.add('open');
+}
+
+function closeIdeaModal() {
+  ideaModal.classList.remove('open');
+}
+
+document.getElementById('newIdeaBtn').addEventListener('click', () => openIdeaModal(null));
+document.getElementById('closeIdeaModal').addEventListener('click', closeIdeaModal);
+document.getElementById('cancelIdeaBtn').addEventListener('click', closeIdeaModal);
+
+ideaForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  ideaError.style.display = 'none';
+
+  const payload = {
+    id:           document.getElementById('ideaId').value.trim(),
+    title:        document.getElementById('ideaTitle').value.trim(),
+    category:     document.getElementById('ideaCategory').value,
+    status:       document.getElementById('ideaStatus').value,
+    summary:      document.getElementById('ideaSummary').value.trim(),
+    details:      document.getElementById('ideaDetails').value.trim(),
+    instructions: document.getElementById('ideaInstructions').value.trim(),
+    liveUrl:      document.getElementById('ideaLiveUrl').value.trim(),
+    allowCopy:    true,
+  };
+
+  try {
+    await apiCall('save_idea', 'POST', payload);
+    closeIdeaModal();
+    await loadIdeas();
+  } catch (err) {
+    ideaError.textContent = err.message;
+    ideaError.style.display = 'block';
   }
 });
 
