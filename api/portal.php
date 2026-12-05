@@ -98,6 +98,40 @@ function ensureStorage(): void {
             ],
         ];
         file_put_contents(FREE_ITEMS_FILE, json_encode($seedFree, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
+        @file_put_contents(DATA_DIR . '/.seeded_pdf_v1', '1');
+    } elseif (!file_exists(DATA_DIR . '/.seeded_pdf_v1')) {
+        $existingFree = json_decode((string) file_get_contents(FREE_ITEMS_FILE), true);
+        if (is_array($existingFree)) {
+            $hasPdf = false;
+            foreach ($existingFree as $fi) {
+                if (($fi['id'] ?? '') === 'pdf-size-decreaser') {
+                    $hasPdf = true;
+                    break;
+                }
+            }
+            if (!$hasPdf) {
+                array_unshift($existingFree, [
+                    'id'            => 'pdf-size-decreaser',
+                    'title'         => 'PDF Size Decreaser (No Quality Loss)',
+                    'category'      => 'tool',
+                    'categoryLabel' => 'Free Tool / App',
+                    'badge'         => '100% Free & Private',
+                    'summary'       => 'Shrink any PDF to your target size (1 MB, 2 MB, 5 MB, 10 MB, or custom) right in your browser while preserving crisp readability.',
+                    'downloadUrl'   => '/pdf-compressor',
+                    'repoUrl'       => '',
+                    'instructions'  => "1. Open the PDF Size Decreaser tool.\n2. Upload or drag-and-drop your PDF file.\n3. Select your desired target size (1 MB, 2 MB, 5 MB, 10 MB, or enter a custom MB limit).\n4. Click \"Decrease PDF Size\" and download your optimized PDF. Everything runs locally in your browser.",
+                    'highlights'    => [
+                        'Choose target size: 1 MB, 2 MB, 5 MB, 10 MB or custom',
+                        'Lossless structural pass first (0% quality loss)',
+                        'High-DPI smart optimization if further reduction is needed',
+                        '100% private: files never leave your device'
+                    ],
+                    'updatedAt'     => date('c'),
+                ]);
+                file_put_contents(FREE_ITEMS_FILE, json_encode($existingFree, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
+            }
+        }
+        @file_put_contents(DATA_DIR . '/.seeded_pdf_v1', '1');
     }
 
     if (!file_exists(IDEAS_FILE)) {
