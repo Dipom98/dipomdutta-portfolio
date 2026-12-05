@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <base href="/" />
+  <title>Free Items | Dipom Dutta</title>
+  <meta name="description" content="Free tools, Chrome extensions, and resources built by Dipom Dutta. Download YT Shield YouTube Ad Blocker and more for free." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" /></noscript>
+
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" /></noscript>
+
+  <link rel="stylesheet" href="css/style.css?v=5" />
+  <link rel="stylesheet" href="css/free.css?v=5" />
+</head>
+<body>
+
+  <!-- ======= NAVBAR ======= -->
+  <nav class="navbar scrolled" id="navbar">
+    <div class="nav-container">
+      <a href="/" class="nav-logo">Dipom<span class="logo-dot">.</span></a>
+      <ul class="nav-menu" id="navMenu">
+        <li><a href="/"            class="nav-link">Home</a></li>
+        <li><a href="/about"       class="nav-link">About</a></li>
+        <li><a href="/channels"    class="nav-link">Channels</a></li>
+        <li><a href="/articles"    class="nav-link">Articles</a></li>
+        <li><a href="/marketplace" class="nav-link">Marketplace</a></li>
+        <li><a href="/ideas"       class="nav-link">Ideas</a></li>
+        <li><a href="/free"        class="nav-link active">Free Items</a></li>
+        <li><a href="/contact"     class="nav-link">Contact</a></li>
+      </ul>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ======= PAGE HERO ======= -->
+  <section class="free-hero">
+    <div class="free-hero-bg">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="grid-overlay"></div>
+    </div>
+    <div class="container free-hero-content">
+      <span class="section-tag"><i class="fas fa-gift"></i> 100% Free Downloads</span>
+      <h1 class="free-hero-title">Free <span class="gradient-text">Tools &amp; Extensions</span></h1>
+      <p class="free-hero-sub">Useful extensions, tools, and resources I built for the community. Download and use them completely free.</p>
+    </div>
+  </section>
+
+  <!-- ======= FREE ITEMS MAIN ======= -->
+  <section class="free-main">
+    <div class="container">
+      <div class="free-controls">
+        <div class="free-filters" id="freeFilters">
+          <button type="button" class="filter-btn active" data-cat="all">All Free Items</button>
+          <button type="button" class="filter-btn" data-cat="extension">Chrome Extensions</button>
+          <button type="button" class="filter-btn" data-cat="tool">Tools &amp; Apps</button>
+          <button type="button" class="filter-btn" data-cat="template">Templates</button>
+          <button type="button" class="filter-btn" data-cat="ebook">Guides</button>
+        </div>
+      </div>
+
+      <div class="free-grid" id="freeGrid"></div>
+
+      <div class="free-empty" id="freeEmpty" style="display:none;">
+        <i class="fas fa-gift"></i>
+        <h3>No free items in this category yet</h3>
+        <p>Check back soon or switch to All Free Items.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= FREE ITEM DETAILS & INSTRUCTIONS MODAL ======= -->
+  <div class="free-modal-overlay" id="freeModalOverlay" role="dialog" aria-modal="true" aria-labelledby="freeModalTitle">
+    <div class="free-modal-box">
+      <button type="button" class="booking-close" id="freeModalClose" aria-label="Close">
+        <i class="fas fa-times"></i>
+      </button>
+
+      <div class="free-modal-head">
+        <div class="free-badges-row">
+          <span class="free-cat-pill" id="freeModalCat"></span>
+          <span class="free-badge-pill" id="freeModalBadge"></span>
+        </div>
+        <h2 class="free-modal-title" id="freeModalTitle"></h2>
+        <p class="free-modal-summary" id="freeModalSummary"></p>
+      </div>
+
+      <ul class="free-highlights" id="freeModalHighlights"></ul>
+
+      <div class="free-instructions-box" id="freeInstructionsBox" style="display:none;">
+        <h4><i class="fas fa-book-open"></i> How to Install &amp; Use</h4>
+        <div class="free-instructions-text" id="freeModalInstructions"></div>
+      </div>
+
+      <div class="free-modal-actions" id="freeModalActions"></div>
+    </div>
+  </div>
+
+  <!-- ======= FOOTER ======= -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <a href="/" class="footer-logo">Dipom<span class="gradient-text">.</span></a>
+        <p class="footer-tagline">IT for Business student in Malta | Finance &amp; Abroad Creator</p>
+        <div class="footer-socials">
+          <a href="https://www.youtube.com/@dipomabroad" target="_blank" rel="noopener" title="DIPOM Abroad"><i class="fab fa-youtube"></i></a>
+          <a href="https://www.youtube.com/@dipomtalks"  target="_blank" rel="noopener" title="DIPOM Talks"><i class="fab fa-youtube"></i></a>
+          <a href="https://www.instagram.com/dipom_talks/" target="_blank" rel="noopener" title="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="https://www.linkedin.com/in/dipom-dutta-759b48179/" target="_blank" rel="noopener" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+          <a href="mailto:support@dipomdutta.com" title="Email"><i class="fas fa-envelope"></i></a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; <span id="year"></span> Dipom Dutta. All rights reserved.</p>
+        <p>Made with <span class="heart">❤️</span> from Malta 🇲🇹</p>
+      </div>
+    </div>
+  </footer>
+
+  <script defer src="js/free.js?v=5"></script>
+</body>
+</html>

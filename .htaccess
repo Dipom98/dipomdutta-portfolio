@@ -39,6 +39,7 @@
   RewriteRule ^articles/?$ articles.html [L]
   RewriteRule ^marketplace/?$ marketplace.html [L]
   RewriteRule ^ideas/?$ ideas.html [L]
+  RewriteRule ^free/?$ free.html [L]
   RewriteRule ^admin/?$ admin.html [L]
   RewriteRule ^contact/?$ index.html [L]
 
@@ -46,6 +47,7 @@
   RewriteRule ^articles/([^/]+)/?$ articles.html [L]
   RewriteRule ^marketplace/([^/]+)/?$ marketplace.html [L]
   RewriteRule ^ideas/([^/]+)/?$ ideas.html [L]
+  RewriteRule ^free/([^/]+)/?$ free.html [L]
   RewriteRule ^channels/([^/]+)/([^/]+)/?$ channels.html [L]
 </IfModule>
 

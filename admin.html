@@ -12,8 +12,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
-  <link rel="stylesheet" href="css/style.css?v=4" />
-  <link rel="stylesheet" href="css/admin.css?v=4" />
+  <link rel="stylesheet" href="css/style.css?v=5" />
+  <link rel="stylesheet" href="css/admin.css?v=5" />
 </head>
 <body>
 
@@ -55,6 +55,7 @@
           <a href="/articles" target="_blank" class="top-btn"><i class="fas fa-newspaper"></i> Articles</a>
           <a href="/marketplace" target="_blank" class="top-btn"><i class="fas fa-store"></i> Store</a>
           <a href="/ideas" target="_blank" class="top-btn"><i class="fas fa-lightbulb"></i> Ideas</a>
+          <a href="/free" target="_blank" class="top-btn"><i class="fas fa-gift"></i> Free</a>
           <button type="button" id="openPassModalBtn" class="top-btn"><i class="fas fa-key"></i> Password</button>
           <button type="button" id="logoutBtn" class="top-btn top-btn-danger"><i class="fas fa-sign-out-alt"></i> Logout</button>
         </div>
@@ -103,6 +104,9 @@
         </button>
         <button type="button" class="a-tab" data-tab="ideas">
           <i class="fas fa-lightbulb"></i> Ideas Lab
+        </button>
+        <button type="button" class="a-tab" data-tab="free">
+          <i class="fas fa-gift"></i> Free Items
         </button>
       </div>
 
@@ -156,6 +160,18 @@
         </div>
 
         <div id="adminIdeasList" class="admin-articles-list"></div>
+      </section>
+
+      <!-- TAB 5: FREE ITEMS -->
+      <section id="tabFree" class="admin-panel" style="display:none;">
+        <div class="panel-toolbar">
+          <h2>Manage Free Items</h2>
+          <button type="button" id="newFreeBtn" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add Free Item
+          </button>
+        </div>
+
+        <div id="adminFreeList" class="admin-articles-list"></div>
       </section>
     </div>
   </div>
@@ -349,6 +365,64 @@
     </div>
   </div>
 
+  <!-- ======= FREE ITEM EDITOR MODAL ======= -->
+  <div class="admin-modal-overlay" id="freeModal" role="dialog" aria-modal="true">
+    <div class="admin-modal-box">
+      <button type="button" class="booking-close" id="closeFreeModal"><i class="fas fa-times"></i></button>
+      <h2 id="freeModalHeading">Add Free Item</h2>
+
+      <form id="freeForm" class="admin-form">
+        <input type="hidden" id="freeId" />
+        <div class="form-group">
+          <label for="freeTitle">Title *</label>
+          <input type="text" id="freeTitle" placeholder="e.g. YT Shield: YouTube Ad Blocker" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="freeCategory">Category *</label>
+            <select id="freeCategory">
+              <option value="extension">Chrome Extension</option>
+              <option value="tool">Free Tool / App</option>
+              <option value="template">Template / Sheet</option>
+              <option value="ebook">eBook / Guide</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="freeBadge">Badge</label>
+            <input type="text" id="freeBadge" placeholder="100% Free & Open Source" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="freeSummary">Summary *</label>
+          <textarea id="freeSummary" rows="2" placeholder="Short description of what it does..." required></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="freeDownloadUrl">Download Link *</label>
+            <input type="url" id="freeDownloadUrl" placeholder="https://github.com/.../download.zip" required />
+          </div>
+          <div class="form-group">
+            <label for="freeRepoUrl">Info / Repo Link (Optional)</label>
+            <input type="url" id="freeRepoUrl" placeholder="https://github.com/..." />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="freeHighlights">Key Highlights <span class="hint">(One per line)</span></label>
+          <textarea id="freeHighlights" rows="3" placeholder="Blocks pre-roll ads&#10;Zero tracking"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="freeInstructions">How to Install &amp; Use Instructions</label>
+          <textarea id="freeInstructions" rows="5" placeholder="1. Download zip&#10;2. Unzip..."></textarea>
+        </div>
+        <div class="admin-error" id="freeError" style="display:none;"></div>
+        <div class="modal-actions">
+          <button type="button" id="cancelFreeBtn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Free Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ======= CHANGE PASSWORD MODAL ======= -->
   <div class="admin-modal-overlay" id="passModal" role="dialog" aria-modal="true">
     <div class="admin-modal-box admin-modal-sm">
@@ -370,6 +444,6 @@
     </div>
   </div>
 
-  <script defer src="js/admin.js?v=4"></script>
+  <script defer src="js/admin.js?v=5"></script>
 </body>
 </html>

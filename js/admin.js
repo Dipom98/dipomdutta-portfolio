@@ -10,6 +10,7 @@ let allBookings = [];
 let allArticles = [];
 let allProducts = [];
 let allIdeas    = [];
+let allFreeItems = [];
 let activeBookingFilter = 'all';
 
 /* ——— Elements ——— */
@@ -23,10 +24,12 @@ const bookingsList      = document.getElementById('bookingsList');
 const adminArticlesList = document.getElementById('adminArticlesList');
 const adminProductsList = document.getElementById('adminProductsList');
 const adminIdeasList    = document.getElementById('adminIdeasList');
+const adminFreeList     = document.getElementById('adminFreeList');
 const tabBookings       = document.getElementById('tabBookings');
 const tabArticles       = document.getElementById('tabArticles');
 const tabMarketplace    = document.getElementById('tabMarketplace');
 const tabIdeas          = document.getElementById('tabIdeas');
+const tabFree           = document.getElementById('tabFree');
 
 const articleModal        = document.getElementById('articleModal');
 const articleModalHeading = document.getElementById('articleModalHeading');
@@ -43,6 +46,11 @@ const ideaModal        = document.getElementById('ideaModal');
 const ideaModalHeading = document.getElementById('ideaModalHeading');
 const ideaForm         = document.getElementById('ideaForm');
 const ideaError        = document.getElementById('ideaError');
+
+const freeModal        = document.getElementById('freeModal');
+const freeModalHeading = document.getElementById('freeModalHeading');
+const freeForm         = document.getElementById('freeForm');
+const freeError        = document.getElementById('freeError');
 
 const passModal   = document.getElementById('passModal');
 const passForm    = document.getElementById('passForm');
@@ -94,7 +102,7 @@ function showLogin() {
 async function showDashboard() {
   loginView.style.display = 'none';
   dashboardView.style.display = 'block';
-  await Promise.all([loadBookings(), loadArticles(), loadProducts(), loadIdeas()]);
+  await Promise.all([loadBookings(), loadArticles(), loadProducts(), loadIdeas(), loadFreeItems()]);
 }
 
 /* ——— Login / Logout ——— */
@@ -129,6 +137,7 @@ document.querySelectorAll('.a-tab').forEach(tab => {
     tabArticles.style.display    = key === 'articles' ? 'block' : 'none';
     tabMarketplace.style.display = key === 'marketplace' ? 'block' : 'none';
     tabIdeas.style.display       = key === 'ideas' ? 'block' : 'none';
+    tabFree.style.display        = key === 'free' ? 'block' : 'none';
   });
 });
 
@@ -637,6 +646,109 @@ ideaForm.addEventListener('submit', async (e) => {
   } catch (err) {
     ideaError.textContent = err.message;
     ideaError.style.display = 'block';
+  }
+});
+
+/* ——— Free Items ——— */
+async function loadFreeItems() {
+  const data = await apiCall('free_items');
+  allFreeItems = data.items || [];
+  renderAdminFreeItems();
+}
+
+function renderAdminFreeItems() {
+  if (!allFreeItems.length) {
+    adminFreeList.innerHTML = `<div class="empty-box">No free items yet. Click "Add Free Item" to publish one.</div>`;
+    return;
+  }
+
+  adminFreeList.innerHTML = allFreeItems.map(item => `
+    <article class="a-art-card" data-id="${esc(item.id)}">
+      <div class="a-art-head">
+        <span class="admin-pill">${esc(item.categoryLabel || item.category)}</span>
+        <span style="font-size:.78rem;font-weight:700;color:var(--green);">${esc(item.badge || '100% Free')}</span>
+      </div>
+      <h3>${esc(item.title)}</h3>
+      <p>${esc(item.summary)}</p>
+      <div class="a-art-actions">
+        <button type="button" class="btn btn-secondary btn-sm free-edit-btn"><i class="fas fa-edit"></i> Edit</button>
+        <button type="button" class="btn-danger-icon free-del-btn" title="Delete free item"><i class="fas fa-trash"></i></button>
+      </div>
+    </article>
+  `).join('');
+
+  adminFreeList.querySelectorAll('.a-art-card').forEach(card => {
+    const id = card.dataset.id;
+    card.querySelector('.free-edit-btn').addEventListener('click', () => {
+      const item = allFreeItems.find(x => x.id === id);
+      if (item) openFreeModal(item);
+    });
+    card.querySelector('.free-del-btn').addEventListener('click', async () => {
+      if (!confirm('Delete this free item?')) return;
+      await apiCall('delete_free_item', 'POST', { id });
+      await loadFreeItems();
+    });
+  });
+}
+
+function openFreeModal(item = null) {
+  freeError.style.display = 'none';
+  if (item) {
+    freeModalHeading.textContent = 'Edit Free Item';
+    document.getElementById('freeId').value           = item.id;
+    document.getElementById('freeTitle').value        = item.title;
+    document.getElementById('freeCategory').value     = item.category || 'extension';
+    document.getElementById('freeBadge').value        = item.badge || '100% Free';
+    document.getElementById('freeSummary').value      = item.summary || '';
+    document.getElementById('freeDownloadUrl').value  = item.downloadUrl || '';
+    document.getElementById('freeRepoUrl').value      = item.repoUrl || '';
+    document.getElementById('freeHighlights').value   = (item.highlights || []).join('\n');
+    document.getElementById('freeInstructions').value = item.instructions || '';
+  } else {
+    freeModalHeading.textContent = 'Add Free Item';
+    freeForm.reset();
+    document.getElementById('freeId').value = '';
+    document.getElementById('freeBadge').value = '100% Free';
+  }
+  freeModal.classList.add('open');
+}
+
+function closeFreeModal() {
+  freeModal.classList.remove('open');
+}
+
+document.getElementById('newFreeBtn').addEventListener('click', () => openFreeModal(null));
+document.getElementById('closeFreeModal').addEventListener('click', closeFreeModal);
+document.getElementById('cancelFreeBtn').addEventListener('click', closeFreeModal);
+
+freeForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  freeError.style.display = 'none';
+
+  const highlights = document.getElementById('freeHighlights').value
+    .split(/\r?\n/)
+    .map(s => s.trim())
+    .filter(Boolean);
+
+  const payload = {
+    id:           document.getElementById('freeId').value.trim(),
+    title:        document.getElementById('freeTitle').value.trim(),
+    category:     document.getElementById('freeCategory').value,
+    badge:        document.getElementById('freeBadge').value.trim() || '100% Free',
+    summary:      document.getElementById('freeSummary').value.trim(),
+    downloadUrl:  document.getElementById('freeDownloadUrl').value.trim(),
+    repoUrl:      document.getElementById('freeRepoUrl').value.trim(),
+    highlights,
+    instructions: document.getElementById('freeInstructions').value.trim(),
+  };
+
+  try {
+    await apiCall('save_free_item', 'POST', payload);
+    closeFreeModal();
+    await loadFreeItems();
+  } catch (err) {
+    freeError.textContent = err.message;
+    freeError.style.display = 'block';
   }
 });
 

@@ -21,8 +21,9 @@ const UPLOAD_DIR    = __DIR__ . '/../assets/uploads';
 const AUTH_FILE     = DATA_DIR . '/auth.json';
 const ARTICLES_FILE = DATA_DIR . '/articles.json';
 const BOOKINGS_FILE = DATA_DIR . '/bookings.json';
-const PRODUCTS_FILE = DATA_DIR . '/products.json';
-const IDEAS_FILE    = DATA_DIR . '/ideas.json';
+const PRODUCTS_FILE   = DATA_DIR . '/products.json';
+const IDEAS_FILE      = DATA_DIR . '/ideas.json';
+const FREE_ITEMS_FILE = DATA_DIR . '/free_items.json';
 
 // Default credentials: username "dipom", bcrypt hash only (no plaintext in repo)
 const DEFAULT_USERNAME = 'dipom';
@@ -55,6 +56,30 @@ function ensureStorage(): void {
 
     if (!file_exists(BOOKINGS_FILE)) {
         file_put_contents(BOOKINGS_FILE, json_encode([], JSON_PRETTY_PRINT), LOCK_EX);
+    }
+
+    if (!file_exists(FREE_ITEMS_FILE)) {
+        $seedFree = [
+            [
+                'id'            => 'yt-shield-youtube-ad-blocker',
+                'title'         => 'YT Shield: YouTube Ad Blocker (Chrome Extension)',
+                'category'      => 'extension',
+                'categoryLabel' => 'Chrome Extension',
+                'badge'         => '100% Free & Open Source',
+                'summary'       => 'A lightweight, privacy-focused Chrome Manifest V3 extension that blocks YouTube video ads, sponsored feed cards, banner promos, and ad-tracking requests with zero external dependencies.',
+                'downloadUrl'   => 'https://github.com/Dipom98/youtube-ad-blocker/releases/latest/download/youtube-ad-blocker.zip',
+                'repoUrl'       => 'https://github.com/Dipom98/youtube-ad-blocker',
+                'instructions'  => "1. Download the Extension\nClick the \"Download Free (.zip)\" button to get youtube-ad-blocker.zip.\n\n2. Unzip the File\n- macOS: Double-click youtube-ad-blocker.zip to extract it.\n- Windows: Right-click youtube-ad-blocker.zip -> Extract All...\n\n3. Load into Chrome (or Brave / Edge / Arc)\n- Open chrome://extensions (or edge://extensions / brave://extensions).\n- Turn on Developer mode (toggle in the top-right corner).\n- Click \"Load unpacked\" and select the extracted youtube-ad-blocker folder (containing manifest.json).\n- Open or reload YouTube (https://www.youtube.com).\n\nHow to Use:\n- Automatic Protection: Starts blocking ads immediately with zero setup.\n- Toolbar Badge: Pin YT Shield from the puzzle icon to see total ads blocked.\n- Popup Controls: Toggle protection On/Off, view stats, or reset the counter.",
+                'highlights'    => [
+                    'Blocks pre-roll & mid-roll YouTube video ads',
+                    'Hides sponsored feed cards & banner promos',
+                    'Works on Chrome, Brave, Edge & Arc (Manifest V3)',
+                    'Zero tracking, zero external dependencies'
+                ],
+                'updatedAt'     => date('c'),
+            ],
+        ];
+        file_put_contents(FREE_ITEMS_FILE, json_encode($seedFree, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
     }
 
     if (!file_exists(IDEAS_FILE)) {
@@ -266,6 +291,16 @@ function ideaCategoryLabelFor(string $cat): string {
         'website'  => 'Website / Platform',
         'ai'       => 'AI / Automation',
         default    => 'Random Idea',
+    };
+}
+
+function freeCategoryLabelFor(string $cat): string {
+    return match ($cat) {
+        'extension' => 'Chrome Extension',
+        'template'  => 'Template / Sheet',
+        'ebook'     => 'eBook / Guide',
+        'tool'      => 'Free Tool / App',
+        default     => 'Free Resource',
     };
 }
 
@@ -730,6 +765,98 @@ switch ($action) {
             fn($item) => ($item['id'] ?? '') !== $id
         ));
         saveJsonFile(IDEAS_FILE, $ideas);
+        respond(['success' => true]);
+
+    /* ——— PUBLIC: List Free Items ——— */
+    case 'free_items':
+        $items = loadJsonFile(FREE_ITEMS_FILE);
+        respond(['items' => $items]);
+
+    /* ——— ADMIN: Create or Update Free Item ——— */
+    case 'save_free_item':
+        requireAuth();
+        if ($method !== 'POST') respond(['error' => 'Method not allowed'], 405);
+        $in = readJsonInput();
+
+        $id           = trim((string) ($in['id'] ?? ''));
+        $title        = trim((string) ($in['title'] ?? ''));
+        $category     = trim((string) ($in['category'] ?? 'extension'));
+        $badge        = trim((string) ($in['badge'] ?? '100% Free'));
+        $summary      = trim((string) ($in['summary'] ?? ''));
+        $downloadUrl  = trim((string) ($in['downloadUrl'] ?? ''));
+        $repoUrl      = trim((string) ($in['repoUrl'] ?? ''));
+        $instructions = trim((string) ($in['instructions'] ?? ''));
+        $highlights   = $in['highlights'] ?? [];
+
+        if ($title === '' || $summary === '' || $downloadUrl === '') {
+            respond(['error' => 'Title, summary, and download URL are required'], 400);
+        }
+        if (!is_array($highlights)) {
+            $highlights = array_values(array_filter(
+                array_map('trim', explode("\n", (string) $highlights)),
+                fn($h) => $h !== ''
+            ));
+        }
+
+        $items    = loadJsonFile(FREE_ITEMS_FILE);
+        $catLabel = freeCategoryLabelFor($category);
+
+        if ($id === '') {
+            $slug = strtolower(trim((string) preg_replace('/[^a-zA-Z0-9]+/', '-', $title), '-'));
+            $id = ($slug !== '' ? $slug : 'free-item') . '-' . substr(bin2hex(random_bytes(3)), 0, 4);
+            $newItem = [
+                'id'            => $id,
+                'title'         => $title,
+                'category'      => $category,
+                'categoryLabel' => $catLabel,
+                'badge'         => $badge !== '' ? $badge : '100% Free',
+                'summary'       => $summary,
+                'downloadUrl'   => $downloadUrl,
+                'repoUrl'       => $repoUrl,
+                'instructions'  => $instructions,
+                'highlights'    => $highlights,
+                'updatedAt'     => date('c'),
+            ];
+            array_unshift($items, $newItem);
+            saveJsonFile(FREE_ITEMS_FILE, $items);
+            respond(['success' => true, 'item' => $newItem]);
+        }
+
+        $updated = null;
+        foreach ($items as &$it) {
+            if (($it['id'] ?? '') === $id) {
+                $it['title']         = $title;
+                $it['category']      = $category;
+                $it['categoryLabel'] = $catLabel;
+                $it['badge']         = $badge !== '' ? $badge : '100% Free';
+                $it['summary']       = $summary;
+                $it['downloadUrl']   = $downloadUrl;
+                $it['repoUrl']       = $repoUrl;
+                $it['instructions']  = $instructions;
+                $it['highlights']    = $highlights;
+                $it['updatedAt']     = date('c');
+                $updated = $it;
+                break;
+            }
+        }
+        unset($it);
+
+        if ($updated === null) respond(['error' => 'Free item not found'], 404);
+        saveJsonFile(FREE_ITEMS_FILE, $items);
+        respond(['success' => true, 'item' => $updated]);
+
+    /* ——— ADMIN: Delete Free Item ——— */
+    case 'delete_free_item':
+        requireAuth();
+        if ($method !== 'POST') respond(['error' => 'Method not allowed'], 405);
+        $in = readJsonInput();
+        $id = trim((string) ($in['id'] ?? ''));
+
+        $items = array_values(array_filter(
+            loadJsonFile(FREE_ITEMS_FILE),
+            fn($it) => ($it['id'] ?? '') !== $id
+        ));
+        saveJsonFile(FREE_ITEMS_FILE, $items);
         respond(['success' => true]);
 
     default:
