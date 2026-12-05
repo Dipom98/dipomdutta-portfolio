@@ -40,6 +40,7 @@
   RewriteRule ^marketplace/?$ marketplace.html [L]
   RewriteRule ^ideas/?$ ideas.html [L]
   RewriteRule ^free/?$ free.html [L]
+  RewriteRule ^pdf-compressor/?$ pdf-compressor.html [L]
   RewriteRule ^admin/?$ admin.html [L]
   RewriteRule ^contact/?$ index.html [L]
 

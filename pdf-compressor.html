@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <base href="/" />
+  <title>Free PDF Size Reducer | Dipom Dutta</title>
+  <meta name="description" content="Reduce PDF file size to your target limit (1 MB, 2 MB, 5 MB, 10 MB) directly in your browser with high visual quality and 100% privacy." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" /></noscript>
+
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" /></noscript>
+
+  <link rel="stylesheet" href="css/style.css?v=6" />
+  <link rel="stylesheet" href="css/pdf-compressor.css?v=6" />
+</head>
+<body>
+
+  <!-- ======= NAVBAR ======= -->
+  <nav class="navbar scrolled" id="navbar">
+    <div class="nav-container">
+      <a href="/" class="nav-logo">Dipom<span class="logo-dot">.</span></a>
+      <ul class="nav-menu" id="navMenu">
+        <li><a href="/"            class="nav-link">Home</a></li>
+        <li><a href="/about"       class="nav-link">About</a></li>
+        <li><a href="/channels"    class="nav-link">Channels</a></li>
+        <li><a href="/articles"    class="nav-link">Articles</a></li>
+        <li><a href="/marketplace" class="nav-link">Marketplace</a></li>
+        <li><a href="/ideas"       class="nav-link">Ideas</a></li>
+        <li><a href="/free"        class="nav-link active">Free Items</a></li>
+        <li><a href="/contact"     class="nav-link">Contact</a></li>
+      </ul>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ======= HERO ======= -->
+  <section class="pdf-hero">
+    <div class="pdf-hero-bg">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="grid-overlay"></div>
+    </div>
+    <div class="container pdf-hero-content">
+      <a href="/free" class="back-free"><i class="fas fa-arrow-left"></i> Back to Free Items</a>
+      <span class="section-tag"><i class="fas fa-file-pdf"></i> 100% Private &amp; Browser-Based</span>
+      <h1 class="pdf-hero-title">PDF Size <span class="gradient-text">Decreaser</span></h1>
+      <p class="pdf-hero-sub">Shrink your PDF to 1 MB, 2 MB, 5 MB, or 10 MB while preserving crisp readability. Files never leave your device.</p>
+    </div>
+  </section>
+
+  <!-- ======= TOOL WORKSPACE ======= -->
+  <section class="pdf-main">
+    <div class="container">
+      <div class="pdf-card">
+
+        <!-- Upload Dropzone -->
+        <label class="dropzone" id="dropzone" for="pdfInput">
+          <input type="file" id="pdfInput" accept="application/pdf,.pdf" hidden />
+          <div class="dz-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+          <h2 id="dzTitle">Drop your PDF here or click to upload</h2>
+          <p id="dzSub">Supports any PDF file. Processed locally in your browser.</p>
+        </label>
+
+        <!-- File Info Pill -->
+        <div class="file-bar" id="fileBar" style="display:none;">
+          <div class="file-meta">
+            <i class="fas fa-file-pdf"></i>
+            <div>
+              <strong id="fileName">document.pdf</strong>
+              <span id="fileOriginalSize">0 MB</span>
+            </div>
+          </div>
+          <button type="button" class="top-btn" id="changeFileBtn"><i class="fas fa-exchange-alt"></i> Change PDF</button>
+        </div>
+
+        <!-- Target Size Selection -->
+        <div class="target-section">
+          <label class="target-label">Select Desired Maximum Size</label>
+          <div class="size-presets" id="sizePresets">
+            <button type="button" class="size-btn" data-mb="1">1 MB</button>
+            <button type="button" class="size-btn active" data-mb="2">2 MB</button>
+            <button type="button" class="size-btn" data-mb="5">5 MB</button>
+            <button type="button" class="size-btn" data-mb="10">10 MB</button>
+            <div class="custom-size-wrap">
+              <input type="number" id="customMb" min="0.2" max="100" step="0.1" placeholder="Custom MB" aria-label="Custom size in MB" />
+              <span>MB</span>
+            </div>
+          </div>
+          <p class="quality-note">
+            <i class="fas fa-shield-alt"></i>
+            First runs lossless structural optimization (0% quality loss). Only if your PDF is still above the target size does it apply high-DPI smart optimization to hit your goal cleanly.
+          </p>
+        </div>
+
+        <!-- Action Button -->
+        <button type="button" class="btn btn-primary btn-full" id="compressBtn" disabled>
+          <i class="fas fa-compress-alt"></i> Decrease PDF Size
+        </button>
+
+        <!-- Progress -->
+        <div class="progress-wrap" id="progressWrap" style="display:none;">
+          <div class="progress-head">
+            <span id="progressText">Optimizing PDF...</span>
+            <span id="progressPct">0%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <!-- Error -->
+        <div class="pdf-error" id="pdfError" style="display:none;"></div>
+
+        <!-- Result -->
+        <div class="result-box" id="resultBox" style="display:none;">
+          <div class="result-stats">
+            <div class="r-stat">
+              <span>Original Size</span>
+              <strong id="resOriginal">—</strong>
+            </div>
+            <div class="r-arrow"><i class="fas fa-arrow-right"></i></div>
+            <div class="r-stat">
+              <span>New Size</span>
+              <strong id="resNew" class="text-green">—</strong>
+            </div>
+            <div class="r-stat">
+              <span>Saved</span>
+              <strong id="resSaved" class="text-purple">—</strong>
+            </div>
+          </div>
+          <p class="result-method" id="resMethod"></p>
+          <a id="downloadLink" class="btn btn-primary btn-full" download="compressed.pdf">
+            <i class="fas fa-download"></i> Download Decreased PDF
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= FOOTER ======= -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <a href="/" class="footer-logo">Dipom<span class="gradient-text">.</span></a>
+        <p class="footer-tagline">IT for Business student in Malta | Finance &amp; Abroad Creator</p>
+        <div class="footer-socials">
+          <a href="https://www.youtube.com/@dipomabroad" target="_blank" rel="noopener" title="DIPOM Abroad"><i class="fab fa-youtube"></i></a>
+          <a href="https://www.youtube.com/@dipomtalks"  target="_blank" rel="noopener" title="DIPOM Talks"><i class="fab fa-youtube"></i></a>
+          <a href="https://www.instagram.com/dipom_talks/" target="_blank" rel="noopener" title="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="https://www.linkedin.com/in/dipom-dutta-759b48179/" target="_blank" rel="noopener" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+          <a href="mailto:support@dipomdutta.com" title="Email"><i class="fas fa-envelope"></i></a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; <span id="year"></span> Dipom Dutta. All rights reserved.</p>
+        <p>Made with <span class="heart">❤️</span> from Malta 🇲🇹</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Client-side PDF libraries (pdf-lib for lossless, pdf.js for adaptive fallback) -->
+  <script defer src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script defer src="js/pdf-compressor.js?v=6"></script>
+</body>
+</html>

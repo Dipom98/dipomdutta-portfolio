@@ -6,6 +6,27 @@
 
 const DEMO_FREE_ITEMS = [
   {
+    id: 'pdf-size-decreaser',
+    title: 'PDF Size Decreaser (No Quality Loss)',
+    category: 'tool',
+    categoryLabel: 'Free Tool / App',
+    badge: '100% Free & Private',
+    summary: 'Shrink any PDF to your target size (1 MB, 2 MB, 5 MB, 10 MB, or custom) right in your browser while preserving crisp readability.',
+    downloadUrl: '/pdf-compressor',
+    repoUrl: '',
+    instructions:
+      "1. Click \"Open Tool\" to launch the PDF Size Decreaser.\n" +
+      "2. Upload or drag-and-drop your PDF file.\n" +
+      "3. Select your desired target size (1 MB, 2 MB, 5 MB, 10 MB, or enter a custom MB).\n" +
+      "4. Click \"Decrease PDF Size\" and download your optimized PDF. Files never leave your device.",
+    highlights: [
+      'Choose target size: 1 MB, 2 MB, 5 MB, 10 MB or custom',
+      'Lossless structural pass first (0% quality loss)',
+      'High-DPI smart optimization if further reduction is needed',
+      '100% private: files never leave your device',
+    ],
+  },
+  {
     id: 'yt-shield-youtube-ad-blocker',
     title: 'YT Shield: YouTube Ad Blocker (Chrome Extension)',
     category: 'extension',
@@ -121,9 +142,9 @@ function renderFreeItems() {
         ${(item.highlights || []).map(h => `<li><i class="fas fa-check-circle"></i> <span>${h}</span></li>`).join('')}
       </ul>
       <div class="free-card-actions">
-        <a href="${item.downloadUrl}" target="_blank" rel="noopener" class="btn btn-primary" onclick="event.stopPropagation()">
-          <i class="fas fa-download"></i> Download Free
-        </a>
+        ${item.downloadUrl.startsWith('/')
+          ? `<a href="${item.downloadUrl}" class="btn btn-primary" onclick="event.stopPropagation()"><i class="fas fa-rocket"></i> Open Tool</a>`
+          : `<a href="${item.downloadUrl}" target="_blank" rel="noopener" class="btn btn-primary" onclick="event.stopPropagation()"><i class="fas fa-download"></i> Download Free</a>`}
         <button type="button" class="btn btn-secondary free-guide-btn" data-id="${item.id}">
           <i class="fas fa-book-open"></i> How to Use
         </button>
@@ -176,9 +197,9 @@ function openFreeModal(item, pushHistory = false) {
 
   const actionsEl = document.getElementById('freeModalActions');
   actionsEl.innerHTML = `
-    <a href="${item.downloadUrl}" target="_blank" rel="noopener" class="btn btn-primary">
-      <i class="fas fa-download"></i> Download Free (.zip)
-    </a>
+    ${item.downloadUrl.startsWith('/')
+      ? `<a href="${item.downloadUrl}" class="btn btn-primary"><i class="fas fa-rocket"></i> Open Tool</a>`
+      : `<a href="${item.downloadUrl}" target="_blank" rel="noopener" class="btn btn-primary"><i class="fas fa-download"></i> Download Free (.zip)</a>`}
     ${item.repoUrl ? `
       <a href="${item.repoUrl}" target="_blank" rel="noopener" class="btn btn-secondary">
         <i class="fab fa-github"></i> View GitHub Repo
