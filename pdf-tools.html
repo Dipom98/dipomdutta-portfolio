@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <base href="/" />
+  <title>Free PDF Tool Hub (Compress, Merge &amp; Split) | Dipom Dutta</title>
+  <meta name="description" content="All-in-one free PDF Tool Hub: decrease PDF size to 1MB/2MB/5MB/10MB, merge multiple PDFs, and split PDF pages privately in your browser." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" /></noscript>
+
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" /></noscript>
+
+  <link rel="stylesheet" href="css/style.css?v=8" />
+  <link rel="stylesheet" href="css/pdf-tools.css?v=8" />
+</head>
+<body>
+
+  <!-- ======= NAVBAR ======= -->
+  <nav class="navbar scrolled" id="navbar">
+    <div class="nav-container">
+      <a href="/" class="nav-logo">Dipom<span class="logo-dot">.</span></a>
+      <ul class="nav-menu" id="navMenu">
+        <li><a href="/"            class="nav-link">Home</a></li>
+        <li><a href="/about"       class="nav-link">About</a></li>
+        <li><a href="/channels"    class="nav-link">Channels</a></li>
+        <li><a href="/articles"    class="nav-link">Articles</a></li>
+        <li><a href="/marketplace" class="nav-link">Marketplace</a></li>
+        <li><a href="/ideas"       class="nav-link">Ideas</a></li>
+        <li><a href="/free"        class="nav-link active">Free Items</a></li>
+        <li><a href="/contact"     class="nav-link">Contact</a></li>
+      </ul>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ======= HERO ======= -->
+  <section class="pdf-hero">
+    <div class="pdf-hero-bg">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="grid-overlay"></div>
+    </div>
+    <div class="container pdf-hero-content">
+      <a href="/free" class="back-free"><i class="fas fa-arrow-left"></i> Back to Free Items</a>
+      <span class="section-tag"><i class="fas fa-file-pdf"></i> 3-in-1 Private Browser Suite</span>
+      <h1 class="pdf-hero-title">PDF Tool <span class="gradient-text">Hub</span></h1>
+      <p class="pdf-hero-sub">Decrease PDF size, merge multiple PDFs, or split pages into separate files. 100% free and processed locally on your device.</p>
+    </div>
+  </section>
+
+  <!-- ======= HUB WORKSPACE ======= -->
+  <section class="pdf-main">
+    <div class="container">
+      <div class="pdf-hub-shell">
+
+        <!-- Tool Tabs -->
+        <div class="hub-tabs" id="hubTabs">
+          <button type="button" class="hub-tab active" data-tool="compress">
+            <i class="fas fa-compress-alt"></i>
+            <div>
+              <strong>Decrease Size</strong>
+              <span>1 MB, 2 MB, 5 MB, 10 MB</span>
+            </div>
+          </button>
+          <button type="button" class="hub-tab" data-tool="merge">
+            <i class="fas fa-object-group"></i>
+            <div>
+              <strong>Merge PDFs</strong>
+              <span>Combine multiple files</span>
+            </div>
+          </button>
+          <button type="button" class="hub-tab" data-tool="split">
+            <i class="fas fa-cut"></i>
+            <div>
+              <strong>Split PDF</strong>
+              <span>Extract pages or split all</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- ======= TOOL 1: DECREASE SIZE ======= -->
+        <div class="pdf-card hub-panel" id="panelCompress">
+          <label class="dropzone" id="dropzone" for="pdfInput">
+            <input type="file" id="pdfInput" accept="application/pdf,.pdf" hidden />
+            <div class="dz-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+            <h2>Drop your PDF here or click to upload</h2>
+            <p>Supports any PDF file. Processed locally in your browser.</p>
+          </label>
+
+          <div class="file-bar" id="fileBar" style="display:none;">
+            <div class="file-meta">
+              <i class="fas fa-file-pdf"></i>
+              <div>
+                <strong id="fileName">document.pdf</strong>
+                <span id="fileOriginalSize">0 MB</span>
+              </div>
+            </div>
+            <button type="button" class="top-btn" id="changeFileBtn"><i class="fas fa-exchange-alt"></i> Change PDF</button>
+          </div>
+
+          <div class="target-section">
+            <label class="target-label">Select Desired Maximum Size</label>
+            <div class="size-presets" id="sizePresets">
+              <button type="button" class="size-btn" data-mb="1">1 MB</button>
+              <button type="button" class="size-btn active" data-mb="2">2 MB</button>
+              <button type="button" class="size-btn" data-mb="5">5 MB</button>
+              <button type="button" class="size-btn" data-mb="10">10 MB</button>
+              <div class="custom-size-wrap">
+                <input type="number" id="customMb" min="0.2" max="100" step="0.1" placeholder="Custom MB" aria-label="Custom size in MB" />
+                <span>MB</span>
+              </div>
+            </div>
+            <p class="quality-note">
+              <i class="fas fa-shield-alt"></i>
+              First runs lossless structural optimization (0% quality loss). Only if your PDF is still above the target size does it apply high-DPI smart optimization.
+            </p>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-full" id="compressBtn" disabled>
+            <i class="fas fa-compress-alt"></i> Decrease PDF Size
+          </button>
+
+          <div class="progress-wrap" id="progressWrap" style="display:none;">
+            <div class="progress-head">
+              <span id="progressText">Optimizing PDF...</span>
+              <span id="progressPct">0%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+          </div>
+
+          <div class="pdf-error" id="pdfError" style="display:none;"></div>
+
+          <div class="result-box" id="resultBox" style="display:none;">
+            <div class="result-stats">
+              <div class="r-stat"><span>Original Size</span><strong id="resOriginal">—</strong></div>
+              <div class="r-arrow"><i class="fas fa-arrow-right"></i></div>
+              <div class="r-stat"><span>New Size</span><strong id="resNew" class="text-green">—</strong></div>
+              <div class="r-stat"><span>Saved</span><strong id="resSaved" class="text-purple">—</strong></div>
+            </div>
+            <p class="result-method" id="resMethod"></p>
+            <a id="downloadLink" class="btn btn-primary btn-full" download="compressed.pdf">
+              <i class="fas fa-download"></i> Download Decreased PDF
+            </a>
+          </div>
+        </div>
+
+        <!-- ======= TOOL 2: MERGE PDFs ======= -->
+        <div class="pdf-card hub-panel" id="panelMerge" style="display:none;">
+          <label class="dropzone" id="mergeDropzone" for="mergeInput">
+            <input type="file" id="mergeInput" accept="application/pdf,.pdf" multiple hidden />
+            <div class="dz-icon"><i class="fas fa-layer-group"></i></div>
+            <h2>Drop 2 or more PDFs here or click to add</h2>
+            <p>Reorder files in the exact order you want them combined.</p>
+          </label>
+
+          <div id="mergeList" class="merge-list"></div>
+
+          <div class="pdf-error" id="mergeError" style="display:none;"></div>
+
+          <div class="merge-actions">
+            <button type="button" class="btn btn-secondary" id="clearMergeBtn" style="display:none;">
+              <i class="fas fa-trash"></i> Clear All
+            </button>
+            <button type="button" class="btn btn-primary" id="mergeBtn" disabled style="flex:1;justify-content:center;">
+              <i class="fas fa-object-group"></i> Merge PDFs into One
+            </button>
+          </div>
+
+          <div class="result-box" id="mergeResult" style="display:none;">
+            <p class="result-method" id="mergeResultInfo"></p>
+            <a id="mergeDownloadLink" class="btn btn-primary btn-full" download="merged.pdf">
+              <i class="fas fa-download"></i> Download Merged PDF
+            </a>
+          </div>
+        </div>
+
+        <!-- ======= TOOL 3: SPLIT PDF ======= -->
+        <div class="pdf-card hub-panel" id="panelSplit" style="display:none;">
+          <label class="dropzone" id="splitDropzone" for="splitInput">
+            <input type="file" id="splitInput" accept="application/pdf,.pdf" hidden />
+            <div class="dz-icon"><i class="fas fa-cut"></i></div>
+            <h2>Drop a PDF here to split or extract pages</h2>
+            <p>Extract specific page ranges or split every page into separate PDFs.</p>
+          </label>
+
+          <div class="file-bar" id="splitFileBar" style="display:none;">
+            <div class="file-meta">
+              <i class="fas fa-file-pdf"></i>
+              <div>
+                <strong id="splitFileName">document.pdf</strong>
+                <span id="splitPageCount">0 pages</span>
+              </div>
+            </div>
+            <button type="button" class="top-btn" id="changeSplitBtn"><i class="fas fa-exchange-alt"></i> Change PDF</button>
+          </div>
+
+          <div class="split-modes" id="splitModes" style="display:none;">
+            <div class="mode-pills">
+              <button type="button" class="size-btn active" data-mode="range">Extract Page Range</button>
+              <button type="button" class="size-btn" data-mode="all">Split Every Page (ZIP)</button>
+            </div>
+
+            <div class="range-input-wrap" id="rangeInputWrap">
+              <label class="target-label" for="splitRangeInput">Pages to Extract <span class="hint">(e.g. 1-3, 5, 8-10)</span></label>
+              <input type="text" id="splitRangeInput" class="hub-input" placeholder="e.g. 1-3, 5" />
+            </div>
+            <p class="quality-note" id="splitAllNote" style="display:none;">
+              <i class="fas fa-archive"></i>
+              Every page will be saved as an individual PDF file inside a single downloadable ZIP archive.
+            </p>
+          </div>
+
+          <div class="pdf-error" id="splitError" style="display:none;"></div>
+
+          <button type="button" class="btn btn-primary btn-full" id="splitBtn" disabled>
+            <i class="fas fa-cut"></i> Split PDF
+          </button>
+
+          <div class="result-box" id="splitResult" style="display:none;">
+            <p class="result-method" id="splitResultInfo"></p>
+            <a id="splitDownloadLink" class="btn btn-primary btn-full" download="split.pdf">
+              <i class="fas fa-download"></i> Download Split Output
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= FOOTER ======= -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <a href="/" class="footer-logo">Dipom<span class="gradient-text">.</span></a>
+        <p class="footer-tagline">IT for Business student in Malta | Finance &amp; Abroad Creator</p>
+        <div class="footer-socials">
+          <a href="https://www.youtube.com/@dipomabroad" target="_blank" rel="noopener" title="DIPOM Abroad"><i class="fab fa-youtube"></i></a>
+          <a href="https://www.youtube.com/@dipomtalks"  target="_blank" rel="noopener" title="DIPOM Talks"><i class="fab fa-youtube"></i></a>
+          <a href="https://www.instagram.com/dipom_talks/" target="_blank" rel="noopener" title="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="https://www.linkedin.com/in/dipom-dutta-759b48179/" target="_blank" rel="noopener" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+          <a href="mailto:support@dipomdutta.com" title="Email"><i class="fas fa-envelope"></i></a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; <span id="year"></span> Dipom Dutta. All rights reserved.</p>
+        <p>Made with <span class="heart">❤️</span> from Malta 🇲🇹</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Client-side PDF & ZIP libraries -->
+  <script defer src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script defer src="js/pdf-tools.js?v=8"></script>
+</body>
+</html>

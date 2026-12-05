@@ -62,18 +62,18 @@ function ensureStorage(): void {
         $seedFree = [
             [
                 'id'            => 'pdf-size-decreaser',
-                'title'         => 'PDF Size Decreaser (No Quality Loss)',
+                'title'         => 'PDF Tool Hub (Compress, Merge & Split)',
                 'category'      => 'tool',
                 'categoryLabel' => 'Free Tool / App',
-                'badge'         => '100% Free & Private',
-                'summary'       => 'Shrink any PDF to your target size (1 MB, 2 MB, 5 MB, 10 MB, or custom) right in your browser while preserving crisp readability.',
-                'downloadUrl'   => '/pdf-compressor',
+                'badge'         => '3-in-1 Free & Private',
+                'summary'       => 'All-in-one PDF suite: decrease PDF size (1 MB, 2 MB, 5 MB, 10 MB), merge multiple PDFs, and split pages into separate files right in your browser.',
+                'downloadUrl'   => '/pdf-tools',
                 'repoUrl'       => '',
-                'instructions'  => "1. Open the PDF Size Decreaser tool.\n2. Upload or drag-and-drop your PDF file.\n3. Select your desired target size (1 MB, 2 MB, 5 MB, 10 MB, or enter a custom MB limit).\n4. Click \"Decrease PDF Size\" and download your optimized PDF. Everything runs locally in your browser.",
+                'instructions'  => "1. Click \"Open Tool\" to launch the PDF Tool Hub.\n2. Choose a tab: Decrease Size, Merge PDFs, or Split PDF.\n3. Upload your file(s), choose your target size or page range, and download.\n4. Everything runs 100% locally in your browser with zero server uploads.",
                 'highlights'    => [
-                    'Choose target size: 1 MB, 2 MB, 5 MB, 10 MB or custom',
-                    'Lossless structural pass first (0% quality loss)',
-                    'High-DPI smart optimization if further reduction is needed',
+                    'Decrease PDF size to 1 MB, 2 MB, 5 MB, 10 MB or custom',
+                    'Merge multiple PDFs in any order you want',
+                    'Split by page range (e.g. 1-3, 5) or every page into a ZIP',
                     '100% private: files never leave your device'
                 ],
                 'updatedAt'     => date('c'),
@@ -99,6 +99,35 @@ function ensureStorage(): void {
         ];
         file_put_contents(FREE_ITEMS_FILE, json_encode($seedFree, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
         @file_put_contents(DATA_DIR . '/.seeded_pdf_v1', '1');
+        @file_put_contents(DATA_DIR . '/.seeded_pdf_hub_v1', '1');
+    } elseif (!file_exists(DATA_DIR . '/.seeded_pdf_hub_v1')) {
+        $existingFree = json_decode((string) file_get_contents(FREE_ITEMS_FILE), true);
+        if (is_array($existingFree)) {
+            $foundHub = false;
+            foreach ($existingFree as &$fi) {
+                if (($fi['id'] ?? '') === 'pdf-size-decreaser') {
+                    $fi['title']        = 'PDF Tool Hub (Compress, Merge & Split)';
+                    $fi['badge']        = '3-in-1 Free & Private';
+                    $fi['summary']      = 'All-in-one PDF suite: decrease PDF size (1 MB, 2 MB, 5 MB, 10 MB), merge multiple PDFs, and split pages into separate files right in your browser.';
+                    $fi['downloadUrl']  = '/pdf-tools';
+                    $fi['instructions'] = "1. Click \"Open Tool\" to launch the PDF Tool Hub.\n2. Choose a tab: Decrease Size, Merge PDFs, or Split PDF.\n3. Upload your file(s), choose your target size or page range, and download.\n4. Everything runs 100% locally in your browser with zero server uploads.";
+                    $fi['highlights']   = [
+                        'Decrease PDF size to 1 MB, 2 MB, 5 MB, 10 MB or custom',
+                        'Merge multiple PDFs in any order you want',
+                        'Split by page range (e.g. 1-3, 5) or every page into a ZIP',
+                        '100% private: files never leave your device'
+                    ];
+                    $fi['updatedAt']    = date('c');
+                    $foundHub = true;
+                    break;
+                }
+            }
+            unset($fi);
+            if ($foundHub) {
+                file_put_contents(FREE_ITEMS_FILE, json_encode($existingFree, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
+            }
+        }
+        @file_put_contents(DATA_DIR . '/.seeded_pdf_hub_v1', '1');
     } elseif (!file_exists(DATA_DIR . '/.seeded_pdf_v1')) {
         $existingFree = json_decode((string) file_get_contents(FREE_ITEMS_FILE), true);
         if (is_array($existingFree)) {
@@ -132,6 +161,35 @@ function ensureStorage(): void {
             }
         }
         @file_put_contents(DATA_DIR . '/.seeded_pdf_v1', '1');
+        @file_put_contents(DATA_DIR . '/.seeded_pdf_hub_v1', '1');
+    } elseif (!file_exists(DATA_DIR . '/.seeded_pdf_hub_v1')) {
+        $existingFree = json_decode((string) file_get_contents(FREE_ITEMS_FILE), true);
+        if (is_array($existingFree)) {
+            $foundHub = false;
+            foreach ($existingFree as &$fi) {
+                if (($fi['id'] ?? '') === 'pdf-size-decreaser') {
+                    $fi['title']        = 'PDF Tool Hub (Compress, Merge & Split)';
+                    $fi['badge']        = '3-in-1 Free & Private';
+                    $fi['summary']      = 'All-in-one PDF suite: decrease PDF size (1 MB, 2 MB, 5 MB, 10 MB), merge multiple PDFs, and split pages into separate files right in your browser.';
+                    $fi['downloadUrl']  = '/pdf-tools';
+                    $fi['instructions'] = "1. Click \"Open Tool\" to launch the PDF Tool Hub.\n2. Choose a tab: Decrease Size, Merge PDFs, or Split PDF.\n3. Upload your file(s), choose your target size or page range, and download.\n4. Everything runs 100% locally in your browser with zero server uploads.";
+                    $fi['highlights']   = [
+                        'Decrease PDF size to 1 MB, 2 MB, 5 MB, 10 MB or custom',
+                        'Merge multiple PDFs in any order you want',
+                        'Split by page range (e.g. 1-3, 5) or every page into a ZIP',
+                        '100% private: files never leave your device'
+                    ];
+                    $fi['updatedAt']    = date('c');
+                    $foundHub = true;
+                    break;
+                }
+            }
+            unset($fi);
+            if ($foundHub) {
+                file_put_contents(FREE_ITEMS_FILE, json_encode($existingFree, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
+            }
+        }
+        @file_put_contents(DATA_DIR . '/.seeded_pdf_hub_v1', '1');
     }
 
     if (!file_exists(IDEAS_FILE)) {

@@ -7,22 +7,22 @@
 const DEMO_FREE_ITEMS = [
   {
     id: 'pdf-size-decreaser',
-    title: 'PDF Size Decreaser (No Quality Loss)',
+    title: 'PDF Tool Hub (Compress, Merge & Split)',
     category: 'tool',
     categoryLabel: 'Free Tool / App',
-    badge: '100% Free & Private',
-    summary: 'Shrink any PDF to your target size (1 MB, 2 MB, 5 MB, 10 MB, or custom) right in your browser while preserving crisp readability.',
-    downloadUrl: '/pdf-compressor',
+    badge: '3-in-1 Free & Private',
+    summary: 'All-in-one PDF suite: decrease PDF size (1 MB, 2 MB, 5 MB, 10 MB), merge multiple PDFs, and split pages into separate files right in your browser.',
+    downloadUrl: '/pdf-tools',
     repoUrl: '',
     instructions:
-      "1. Click \"Open Tool\" to launch the PDF Size Decreaser.\n" +
-      "2. Upload or drag-and-drop your PDF file.\n" +
-      "3. Select your desired target size (1 MB, 2 MB, 5 MB, 10 MB, or enter a custom MB).\n" +
-      "4. Click \"Decrease PDF Size\" and download your optimized PDF. Files never leave your device.",
+      "1. Click \"Open Tool\" to launch the PDF Tool Hub.\n" +
+      "2. Choose a tab: Decrease Size, Merge PDFs, or Split PDF.\n" +
+      "3. Upload your file(s), choose your target size or page range, and download.\n" +
+      "4. Everything runs 100% locally in your browser with zero server uploads.",
     highlights: [
-      'Choose target size: 1 MB, 2 MB, 5 MB, 10 MB or custom',
-      'Lossless structural pass first (0% quality loss)',
-      'High-DPI smart optimization if further reduction is needed',
+      'Decrease PDF size to 1 MB, 2 MB, 5 MB, 10 MB or custom',
+      'Merge multiple PDFs in any order you want',
+      'Split by page range (e.g. 1-3, 5) or every page into a ZIP',
       '100% private: files never leave your device',
     ],
   },
