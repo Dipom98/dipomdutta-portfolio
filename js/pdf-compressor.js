@@ -126,12 +126,16 @@ async function losslessOptimize(arrayBuffer) {
 }
 
 /* ——— High-DPI Smart Optimization via pdf.js + pdf-lib ——— */
-async function renderOptimizedPdf(arrayBuffer, scale, quality, progressStart, progressSpan) {
-  window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+function canvasToJpgBytes(canvas, quality) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (!blob) return reject(new Error('Canvas export failed'));
+      blob.arrayBuffer().then(resolve, reject);
+    }, 'image/jpeg', quality);
+  });
+}
 
-  const loadingTask = window.pdfjsLib.getDocument({ data: new Uint8Array(arrayBuffer) });
-  const srcPdf = await loadingTask.promise;
+async function renderOptimizedPdf(srcPdf, scale, quality, progressStart, progressSpan) {
   const outPdf = await window.PDFLib.PDFDocument.create();
 
   const total = srcPdf.numPages;
@@ -148,8 +152,7 @@ async function renderOptimizedPdf(arrayBuffer, scale, quality, progressStart, pr
 
     await page.render({ canvasContext: ctx, viewport }).promise;
 
-    const dataUrl = canvas.toDataURL('image/jpeg', quality);
-    const jpgBytes = await fetch(dataUrl).then(r => r.arrayBuffer());
+    const jpgBytes = await canvasToJpgBytes(canvas, quality);
     const jpgImg   = await outPdf.embedJpg(jpgBytes);
 
     const origVp = page.getViewport({ scale: 1 });
@@ -183,12 +186,12 @@ compressBtn.addEventListener('click', async () => {
     const origSize  = origBytes.byteLength;
     const targetBytes = Math.round(targetMb * 1024 * 1024);
 
-    let bestBytes = new Uint8Array(origBytes);
+    let bestBytes = new Uint8Array(origBytes.slice(0));
     let methodMsg = 'Lossless structural optimization (100% original quality preserved).';
 
-    // Pass 1: Lossless optimization
+    // Pass 1: Lossless optimization (on a cloned buffer so origBytes is never mutated)
     try {
-      const lossless = await losslessOptimize(origBytes);
+      const lossless = await losslessOptimize(origBytes.slice(0));
       if (lossless.byteLength < bestBytes.byteLength) {
         bestBytes = lossless;
       }
@@ -196,10 +199,16 @@ compressBtn.addEventListener('click', async () => {
       // Continue to adaptive pass if pdf-lib cannot parse compressed streams
     }
 
-    setProgress(30, 'Checking against target size...');
+    setProgress(25, 'Checking against target size...');
 
     // Pass 2: High-DPI smart optimization only if still above targetBytes
     if (bestBytes.byteLength > targetBytes) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+      // Load PDF once using a cloned buffer so origBytes stays intact
+      const srcPdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(origBytes.slice(0)) }).promise;
+
       const presets = [
         { scale: 2.0,  quality: 0.88, label: 'High-DPI optimization (150 DPI, 88% crisp quality)' },
         { scale: 1.6,  quality: 0.80, label: 'Balanced HD optimization (120 DPI, 80% quality)' },
@@ -209,8 +218,8 @@ compressBtn.addEventListener('click', async () => {
 
       for (let idx = 0; idx < presets.length; idx++) {
         const p = presets[idx];
-        const startPct = 30 + idx * 16;
-        const candidate = await renderOptimizedPdf(origBytes, p.scale, p.quality, startPct, 15);
+        const startPct = 25 + idx * 18;
+        const candidate = await renderOptimizedPdf(srcPdf, p.scale, p.quality, startPct, 17);
         if (candidate.byteLength < bestBytes.byteLength) {
           bestBytes = candidate;
           methodMsg = p.label + '.';
