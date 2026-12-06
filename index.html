@@ -531,7 +531,7 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <p>&copy; <span id="year"></span> Dipom Dutta. All rights reserved.</p>
+        <p>&copy; <span id="year"></span> Dipom Dutta. All rights reserved. · <a href="/privacy" style="color:var(--text-2);">Privacy Policy</a></p>
         <p>Built in Malta</p>
       </div>
     </div>
@@ -613,6 +613,11 @@
 
           <div class="booking-error" id="bookingError" role="alert" style="display:none;"></div>
 
+          <label style="display:flex;align-items:flex-start;gap:10px;font-size:.82rem;color:var(--text-2);cursor:pointer;">
+            <input type="checkbox" id="bkConsent" required style="margin-top:3px;width:auto;min-width:16px;min-height:16px;" />
+            <span>I agree to the <a href="/privacy" target="_blank" style="color:var(--accent);text-decoration:underline;">Privacy Policy</a> and consent to my contact details being used to schedule this call.</span>
+          </label>
+
           <button type="submit" class="btn btn-primary btn-full" id="bookingSubmit">
             <i class="fas fa-calendar-check"></i> Request Video Call Booking
           </button>
@@ -638,6 +643,6 @@
     </div>
   </div>
 
-  <script defer src="js/main.js?v=2"></script>
+  <script defer src="js/main.js?v=11"></script>
 </body>
 </html>

@@ -6,24 +6,30 @@
 
 declare(strict_types=1);
 
+$isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+    || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+
 session_set_cookie_params([
     'lifetime' => 86400 * 7,
     'path'     => '/',
+    'secure'   => $isHttps,
     'httponly' => true,
     'samesite' => 'Lax',
 ]);
 session_start();
 
 header('Content-Type: application/json; charset=utf-8');
+header('X-Content-Type-Options: nosniff');
 
-const DATA_DIR      = __DIR__ . '/../data';
-const UPLOAD_DIR    = __DIR__ . '/../assets/uploads';
-const AUTH_FILE     = DATA_DIR . '/auth.json';
-const ARTICLES_FILE = DATA_DIR . '/articles.json';
-const BOOKINGS_FILE = DATA_DIR . '/bookings.json';
+const DATA_DIR        = __DIR__ . '/../data';
+const UPLOAD_DIR      = __DIR__ . '/../assets/uploads';
+const AUTH_FILE       = DATA_DIR . '/auth.json';
+const ARTICLES_FILE   = DATA_DIR . '/articles.json';
+const BOOKINGS_FILE   = DATA_DIR . '/bookings.json';
 const PRODUCTS_FILE   = DATA_DIR . '/products.json';
 const IDEAS_FILE      = DATA_DIR . '/ideas.json';
 const FREE_ITEMS_FILE = DATA_DIR . '/free_items.json';
+const RATELIMIT_FILE  = DATA_DIR . '/ratelimit.json';
 
 // Default credentials: username "dipom", bcrypt hash only (no plaintext in repo)
 const DEFAULT_USERNAME = 'dipom';
@@ -375,6 +381,57 @@ function requireAuth(): void {
     }
 }
 
+function getCsrfToken(): string {
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(24));
+    }
+    return (string) $_SESSION['csrf_token'];
+}
+
+function requireCsrf(): void {
+    $sent = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+    $expected = $_SESSION['csrf_token'] ?? '';
+    if ($expected === '' || !hash_equals($expected, $sent)) {
+        respond(['error' => 'Invalid or missing CSRF token. Please refresh and sign in again.'], 403);
+    }
+}
+
+function clientIp(): string {
+    $ip = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+    return preg_replace('/[^0-9a-fA-F:.,]/', '', $ip) ?: '0.0.0.0';
+}
+
+function checkRateLimit(string $bucket, int $maxHits, int $windowSec, bool $recordHit = true): void {
+    $key = $bucket . '_' . hash('sha256', clientIp());
+    $now = time();
+    $limits = loadJsonFile(RATELIMIT_FILE);
+    $hits = array_values(array_filter(
+        $limits[$key] ?? [],
+        fn($ts) => is_int($ts) && ($now - $ts) < $windowSec
+    ));
+    if (count($hits) >= $maxHits) {
+        respond(['error' => 'Too many requests. Please wait a few minutes and try again.'], 429);
+    }
+    if ($recordHit) {
+        $hits[] = $now;
+        $limits[$key] = $hits;
+        saveJsonFile(RATELIMIT_FILE, $limits);
+    }
+}
+
+function recordRateLimitHit(string $bucket, int $windowSec): void {
+    $key = $bucket . '_' . hash('sha256', clientIp());
+    $now = time();
+    $limits = loadJsonFile(RATELIMIT_FILE);
+    $hits = array_values(array_filter(
+        $limits[$key] ?? [],
+        fn($ts) => is_int($ts) && ($now - $ts) < $windowSec
+    ));
+    $hits[] = $now;
+    $limits[$key] = $hits;
+    saveJsonFile(RATELIMIT_FILE, $limits);
+}
+
 function categoryLabelFor(string $cat): string {
     return match ($cat) {
         'abroad'  => 'Abroad Life',
@@ -428,14 +485,15 @@ switch ($action) {
     /* ——— PUBLIC: Submit consulting booking ——— */
     case 'book':
         if ($method !== 'POST') respond(['error' => 'Method not allowed'], 405);
+        checkRateLimit('book', 5, 3600, true);
         $in = readJsonInput();
 
-        $name     = trim((string) ($in['name'] ?? ''));
-        $email    = trim((string) ($in['email'] ?? ''));
-        $whatsapp = trim((string) ($in['whatsapp'] ?? ''));
-        $topic    = trim((string) ($in['topic'] ?? 'General'));
-        $prefTime = trim((string) ($in['preferredTime'] ?? 'Flexible'));
-        $notes    = trim((string) ($in['notes'] ?? ''));
+        $name     = mb_substr(trim((string) ($in['name'] ?? '')), 0, 120);
+        $email    = mb_substr(trim((string) ($in['email'] ?? '')), 0, 160);
+        $whatsapp = mb_substr(trim((string) ($in['whatsapp'] ?? '')), 0, 40);
+        $topic    = mb_substr(trim((string) ($in['topic'] ?? 'General')), 0, 100);
+        $prefTime = mb_substr(trim((string) ($in['preferredTime'] ?? 'Flexible')), 0, 100);
+        $notes    = mb_substr(trim((string) ($in['notes'] ?? '')), 0, 2000);
 
         if ($name === '' || $email === '' || $whatsapp === '' || $notes === '') {
             respond(['error' => 'Missing required booking fields'], 400);
@@ -468,26 +526,30 @@ switch ($action) {
         respond([
             'authenticated' => isAuthenticated(),
             'username'      => isAuthenticated() ? ($auth['username'] ?? DEFAULT_USERNAME) : null,
+            'csrfToken'     => isAuthenticated() ? getCsrfToken() : null,
         ]);
 
     /* ——— AUTH: Login ——— */
     case 'login':
         if ($method !== 'POST') respond(['error' => 'Method not allowed'], 405);
+        checkRateLimit('login_fail', 5, 900, false);
         $in = readJsonInput();
         $username = trim((string) ($in['username'] ?? ''));
         $password = (string) ($in['password'] ?? '');
 
         $auth = loadJsonFile(AUTH_FILE);
-        $validUser = ($username === ($auth['username'] ?? DEFAULT_USERNAME));
+        $validUser = hash_equals((string) ($auth['username'] ?? DEFAULT_USERNAME), $username);
         $validPass = password_verify($password, (string) ($auth['passwordHash'] ?? DEFAULT_HASH));
 
         if (!$validUser || !$validPass) {
+            recordRateLimitHit('login_fail', 900);
             respond(['error' => 'Invalid Admin ID or Password'], 401);
         }
 
         session_regenerate_id(true);
         $_SESSION['admin_logged_in'] = true;
-        respond(['success' => true, 'username' => $username]);
+        $csrf = getCsrfToken();
+        respond(['success' => true, 'username' => $username, 'csrfToken' => $csrf]);
 
     /* ——— AUTH: Logout ——— */
     case 'logout':
@@ -499,6 +561,7 @@ switch ($action) {
     case 'change_password':
         requireAuth();
         if ($method !== 'POST') respond(['error' => 'Method not allowed'], 405);
+        requireCsrf();
         $in = readJsonInput();
         $current = (string) ($in['currentPassword'] ?? '');
         $next    = (string) ($in['newPassword'] ?? '');
@@ -526,6 +589,7 @@ switch ($action) {
     case 'update_booking':
         requireAuth();
         if ($method !== 'POST') respond(['error' => 'Method not allowed'], 405);
+        requireCsrf();
         $in = readJsonInput();
         $id        = trim((string) ($in['id'] ?? ''));
         $status    = trim((string) ($in['status'] ?? 'Pending'));
@@ -557,6 +621,7 @@ switch ($action) {
     case 'delete_booking':
         requireAuth();
         if ($method !== 'POST') respond(['error' => 'Method not allowed'], 405);
+        requireCsrf();
         $in = readJsonInput();
         $id = trim((string) ($in['id'] ?? ''));
 
@@ -571,6 +636,7 @@ switch ($action) {
     case 'save_article':
         requireAuth();
         if ($method !== 'POST') respond(['error' => 'Method not allowed'], 405);
+        requireCsrf();
         $in = readJsonInput();
 
         $id       = trim((string) ($in['id'] ?? ''));
@@ -656,6 +722,7 @@ switch ($action) {
     case 'delete_article':
         requireAuth();
         if ($method !== 'POST') respond(['error' => 'Method not allowed'], 405);
+        requireCsrf();
         $in = readJsonInput();
         $id = trim((string) ($in['id'] ?? ''));
 
@@ -670,6 +737,7 @@ switch ($action) {
     case 'upload_image':
         requireAuth();
         if ($method !== 'POST') respond(['error' => 'Method not allowed'], 405);
+        requireCsrf();
         if (empty($_FILES['image']) || $_FILES['image']['error'] !== UPLOAD_ERR_OK) {
             respond(['error' => 'Please select a valid image file'], 400);
         }
@@ -708,6 +776,7 @@ switch ($action) {
     case 'save_product':
         requireAuth();
         if ($method !== 'POST') respond(['error' => 'Method not allowed'], 405);
+        requireCsrf();
         $in = readJsonInput();
 
         $id          = trim((string) ($in['id'] ?? ''));
@@ -781,6 +850,7 @@ switch ($action) {
     case 'delete_product':
         requireAuth();
         if ($method !== 'POST') respond(['error' => 'Method not allowed'], 405);
+        requireCsrf();
         $in = readJsonInput();
         $id = trim((string) ($in['id'] ?? ''));
 
@@ -800,6 +870,7 @@ switch ($action) {
     case 'save_idea':
         requireAuth();
         if ($method !== 'POST') respond(['error' => 'Method not allowed'], 405);
+        requireCsrf();
         $in = readJsonInput();
 
         $id           = trim((string) ($in['id'] ?? ''));
@@ -867,6 +938,7 @@ switch ($action) {
     case 'delete_idea':
         requireAuth();
         if ($method !== 'POST') respond(['error' => 'Method not allowed'], 405);
+        requireCsrf();
         $in = readJsonInput();
         $id = trim((string) ($in['id'] ?? ''));
 
@@ -886,6 +958,7 @@ switch ($action) {
     case 'save_free_item':
         requireAuth();
         if ($method !== 'POST') respond(['error' => 'Method not allowed'], 405);
+        requireCsrf();
         $in = readJsonInput();
 
         $id           = trim((string) ($in['id'] ?? ''));
@@ -959,6 +1032,7 @@ switch ($action) {
     case 'delete_free_item':
         requireAuth();
         if ($method !== 'POST') respond(['error' => 'Method not allowed'], 405);
+        requireCsrf();
         $in = readJsonInput();
         $id = trim((string) ($in['id'] ?? ''));
 

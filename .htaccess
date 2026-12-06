@@ -1,3 +1,18 @@
+# Disable directory listing
+Options -Indexes
+
+# Security Headers
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+
+  <FilesMatch "\.(html|htm)$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+  </FilesMatch>
+</IfModule>
+
 # Enable GZIP / Deflate compression
 <IfModule mod_deflate.c>
   AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json image/svg+xml
@@ -13,12 +28,6 @@
   ExpiresByType text/css "access plus 1 hour"
   ExpiresByType application/javascript "access plus 1 hour"
   ExpiresByType text/html "access plus 0 seconds"
-</IfModule>
-
-<IfModule mod_headers.c>
-  <FilesMatch "\.(html|htm)$">
-    Header set Cache-Control "no-cache, no-store, must-revalidate"
-  </FilesMatch>
 </IfModule>
 
 # Clean URLs (remove .html and support item sub-URLs)
@@ -42,6 +51,7 @@
   RewriteRule ^free/?$ free.html [L]
   RewriteRule ^pdf-tools/?$ pdf-tools.html [L]
   RewriteRule ^pdf-compressor/?$ pdf-tools.html [L]
+  RewriteRule ^privacy/?$ privacy.html [L]
   RewriteRule ^admin/?$ admin.html [L]
   RewriteRule ^contact/?$ index.html [L]
 

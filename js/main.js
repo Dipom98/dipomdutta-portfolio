@@ -278,7 +278,14 @@ if (bookingForm) {
     const topic    = document.getElementById('bkTopic').value;
     const prefDate = document.getElementById('bkDate').value.trim();
     const notes    = document.getElementById('bkNotes').value.trim();
+    const consent  = document.getElementById('bkConsent');
     const ans      = parseInt(captchaAnswer.value.trim(), 10);
+
+    if (consent && !consent.checked) {
+      bookingError.textContent = 'Please agree to the Privacy Policy before submitting your booking.';
+      bookingError.style.display = 'block';
+      return;
+    }
 
     if (!name || !email || !whatsapp || !notes) {
       bookingError.textContent = 'Please fill in all required fields (Name, Email, WhatsApp, and Discussion Details).';

@@ -12,6 +12,7 @@ let allProducts = [];
 let allIdeas    = [];
 let allFreeItems = [];
 let activeBookingFilter = 'all';
+let csrfToken = '';
 
 /* ——— Elements ——— */
 const loginView     = document.getElementById('loginView');
@@ -59,6 +60,9 @@ const passSuccess = document.getElementById('passSuccess');
 
 async function apiCall(action, method = 'GET', body = null) {
   const opts = { method, credentials: 'same-origin', headers: {} };
+  if (csrfToken && method !== 'GET') {
+    opts.headers['X-CSRF-Token'] = csrfToken;
+  }
   if (body) {
     opts.headers['Content-Type'] = 'application/json';
     opts.body = JSON.stringify(body);
@@ -83,6 +87,7 @@ async function checkSession() {
   try {
     const me = await apiCall('me');
     if (me.authenticated) {
+      csrfToken = me.csrfToken || '';
       showDashboard();
     } else {
       showLogin();
@@ -113,7 +118,8 @@ loginForm.addEventListener('submit', async (e) => {
   const password = document.getElementById('loginPass').value;
 
   try {
-    await apiCall('login', 'POST', { username, password });
+    const res = await apiCall('login', 'POST', { username, password });
+    csrfToken = res.csrfToken || '';
     loginForm.reset();
     await showDashboard();
   } catch (err) {
@@ -338,6 +344,7 @@ async function handleImageUpload(fileInputId, targetInputId, previewId, errorEl)
     const res = await fetch(`${API}?action=upload_image`, {
       method: 'POST',
       credentials: 'same-origin',
+      headers: csrfToken ? { 'X-CSRF-Token': csrfToken } : {},
       body: fd,
     });
     const data = await res.json();
