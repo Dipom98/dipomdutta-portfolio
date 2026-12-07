@@ -12,7 +12,7 @@ const DEMO_FREE_ITEMS = [
     categoryLabel: 'Free Tool / App',
     badge: '100% Free Web App',
     summary: 'Discover Hindi original, Hindi-dubbed, and South Indian (Tamil, Telugu, Malayalam, Kannada) movies across Netflix, Amazon Prime Video, JioHotstar, ZEE5, and SonyLIV with IMDb filters and personal watchlists.',
-    downloadUrl: 'https://hindi-ott-movies.vercel.app',
+    downloadUrl: 'https://cine-vani.vercel.app',
     repoUrl: 'https://github.com/Dipom98/cine-vani',
     instructions:
       "1. Click \"Open Live Site\" to launch CineVani in your browser.\n" +

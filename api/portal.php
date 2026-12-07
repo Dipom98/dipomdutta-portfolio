@@ -73,7 +73,7 @@ function ensureStorage(): void {
                 'categoryLabel' => 'Free Tool / App',
                 'badge'         => '100% Free Web App',
                 'summary'       => 'Discover Hindi original, Hindi-dubbed, and South Indian (Tamil, Telugu, Malayalam, Kannada) movies across Netflix, Amazon Prime Video, JioHotstar, ZEE5, and SonyLIV with IMDb filters and personal watchlists.',
-                'downloadUrl'   => 'https://hindi-ott-movies.vercel.app',
+                'downloadUrl'   => 'https://cine-vani.vercel.app',
                 'repoUrl'       => 'https://github.com/Dipom98/cine-vani',
                 'instructions'  => "1. Click \"Open Live Site\" to launch CineVani in your browser.\n2. Pick your OTT platforms (Netflix & Prime Video are selected by default, plus JioHotstar, ZEE5, SonyLIV, Apple TV, Disney+, MUBI, and more).\n3. Use the South Indian Cinema filter (defaults to Hindi Dubbed Only, or switch to Tamil, Telugu, Malayalam, Kannada, or English audio).\n4. Filter by region (70 supported markets), IMDb rating (6.0+ default or custom slider), genre, and release year.\n5. Create a free account to save movies to your Want to Watch and Already Watched lists.",
                 'highlights'    => [
@@ -125,6 +125,7 @@ function ensureStorage(): void {
         @file_put_contents(DATA_DIR . '/.seeded_pdf_v1', '1');
         @file_put_contents(DATA_DIR . '/.seeded_pdf_hub_v1', '1');
         @file_put_contents(DATA_DIR . '/.seeded_cinevani_v1', '1');
+        @file_put_contents(DATA_DIR . '/.seeded_cinevani_url_v2', '1');
     } else {
         if (!file_exists(DATA_DIR . '/.seeded_pdf_hub_v1')) {
             $existingFree = json_decode((string) file_get_contents(FREE_ITEMS_FILE), true);
@@ -174,7 +175,7 @@ function ensureStorage(): void {
                         'categoryLabel' => 'Free Tool / App',
                         'badge'         => '100% Free Web App',
                         'summary'       => 'Discover Hindi original, Hindi-dubbed, and South Indian (Tamil, Telugu, Malayalam, Kannada) movies across Netflix, Amazon Prime Video, JioHotstar, ZEE5, and SonyLIV with IMDb filters and personal watchlists.',
-                        'downloadUrl'   => 'https://hindi-ott-movies.vercel.app',
+                        'downloadUrl'   => 'https://cine-vani.vercel.app',
                         'repoUrl'       => 'https://github.com/Dipom98/cine-vani',
                         'instructions'  => "1. Click \"Open Live Site\" to launch CineVani in your browser.\n2. Pick your OTT platforms (Netflix & Prime Video are selected by default, plus JioHotstar, ZEE5, SonyLIV, Apple TV, Disney+, MUBI, and more).\n3. Use the South Indian Cinema filter (defaults to Hindi Dubbed Only, or switch to Tamil, Telugu, Malayalam, Kannada, or English audio).\n4. Filter by region (70 supported markets), IMDb rating (6.0+ default or custom slider), genre, and release year.\n5. Create a free account to save movies to your Want to Watch and Already Watched lists.",
                         'highlights'    => [
@@ -189,6 +190,26 @@ function ensureStorage(): void {
                 }
             }
             @file_put_contents(DATA_DIR . '/.seeded_cinevani_v1', '1');
+        }
+
+        if (!file_exists(DATA_DIR . '/.seeded_cinevani_url_v2')) {
+            $existingFree = json_decode((string) file_get_contents(FREE_ITEMS_FILE), true);
+            if (is_array($existingFree)) {
+                $changedUrl = false;
+                foreach ($existingFree as &$fi) {
+                    if (($fi['id'] ?? '') === 'cine-vani-ott-movie-finder' && ($fi['downloadUrl'] ?? '') === 'https://hindi-ott-movies.vercel.app') {
+                        $fi['downloadUrl'] = 'https://cine-vani.vercel.app';
+                        $fi['updatedAt']   = date('c');
+                        $changedUrl = true;
+                        break;
+                    }
+                }
+                unset($fi);
+                if ($changedUrl) {
+                    file_put_contents(FREE_ITEMS_FILE, json_encode($existingFree, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
+                }
+            }
+            @file_put_contents(DATA_DIR . '/.seeded_cinevani_url_v2', '1');
         }
     }
 
