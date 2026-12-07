@@ -6,6 +6,28 @@
 
 const DEMO_FREE_ITEMS = [
   {
+    id: 'cine-vani-ott-movie-finder',
+    title: 'CineVani: Hindi & South Indian OTT Movie Finder',
+    category: 'tool',
+    categoryLabel: 'Free Tool / App',
+    badge: '100% Free Web App',
+    summary: 'Discover Hindi original, Hindi-dubbed, and South Indian (Tamil, Telugu, Malayalam, Kannada) movies across Netflix, Amazon Prime Video, JioHotstar, ZEE5, and SonyLIV with IMDb filters and personal watchlists.',
+    downloadUrl: 'https://hindi-ott-movies.vercel.app',
+    repoUrl: 'https://github.com/Dipom98/cine-vani',
+    instructions:
+      "1. Click \"Open Live Site\" to launch CineVani in your browser.\n" +
+      "2. Pick your OTT platforms (Netflix & Prime Video are selected by default, plus JioHotstar, ZEE5, SonyLIV, Apple TV, Disney+, MUBI, and more).\n" +
+      "3. Use the South Indian Cinema filter (defaults to Hindi Dubbed Only, or switch to Tamil, Telugu, Malayalam, Kannada, or English audio).\n" +
+      "4. Filter by region (70 supported markets), IMDb rating (6.0+ default or custom slider), genre, and release year.\n" +
+      "5. Create a free account to save movies to your Want to Watch and Already Watched lists.",
+    highlights: [
+      'South Indian & Hindi-dubbed movie finder (Tamil, Telugu, Malayalam, Kannada)',
+      'Multi-platform OTT search: Netflix, Prime Video, JioHotstar, ZEE5, SonyLIV',
+      '70-country region selector & IMDb rating filter',
+      'Personal Want to Watch & Already Watched watchlist sync',
+    ],
+  },
+  {
     id: 'pdf-size-decreaser',
     title: 'PDF Tool Hub (Compress, Merge & Split)',
     category: 'tool',
@@ -120,6 +142,18 @@ async function shareFreeLink(title, url, btn) {
   }
 }
 
+function primaryActionBtn(url, inModal = false) {
+  if (!url) return '';
+  if (url.startsWith('/')) {
+    return `<a href="${url}" class="btn btn-primary" ${inModal ? '' : 'onclick="event.stopPropagation()"'}><i class="fas fa-rocket"></i> Open Tool</a>`;
+  }
+  const isFileDownload = /\.(zip|pdf|exe|dmg|apk|tar\.gz)(\?|$)/i.test(url) || url.includes('/releases/latest/download/');
+  if (isFileDownload) {
+    return `<a href="${url}" target="_blank" rel="noopener" class="btn btn-primary" ${inModal ? '' : 'onclick="event.stopPropagation()"'}><i class="fas fa-download"></i> ${inModal ? 'Download Free (.zip)' : 'Download Free'}</a>`;
+  }
+  return `<a href="${url}" target="_blank" rel="noopener" class="btn btn-primary" ${inModal ? '' : 'onclick="event.stopPropagation()"'}><i class="fas fa-external-link-alt"></i> Open Live Site</a>`;
+}
+
 function renderFreeItems() {
   const list = freeItemsData.filter(item => activeCat === 'all' || item.category === activeCat);
 
@@ -142,9 +176,7 @@ function renderFreeItems() {
         ${(item.highlights || []).map(h => `<li><i class="fas fa-check-circle"></i> <span>${h}</span></li>`).join('')}
       </ul>
       <div class="free-card-actions">
-        ${item.downloadUrl.startsWith('/')
-          ? `<a href="${item.downloadUrl}" class="btn btn-primary" onclick="event.stopPropagation()"><i class="fas fa-rocket"></i> Open Tool</a>`
-          : `<a href="${item.downloadUrl}" target="_blank" rel="noopener" class="btn btn-primary" onclick="event.stopPropagation()"><i class="fas fa-download"></i> Download Free</a>`}
+        ${primaryActionBtn(item.downloadUrl, false)}
         <button type="button" class="btn btn-secondary free-guide-btn" data-id="${item.id}">
           <i class="fas fa-book-open"></i> How to Use
         </button>
@@ -197,9 +229,7 @@ function openFreeModal(item, pushHistory = false) {
 
   const actionsEl = document.getElementById('freeModalActions');
   actionsEl.innerHTML = `
-    ${item.downloadUrl.startsWith('/')
-      ? `<a href="${item.downloadUrl}" class="btn btn-primary"><i class="fas fa-rocket"></i> Open Tool</a>`
-      : `<a href="${item.downloadUrl}" target="_blank" rel="noopener" class="btn btn-primary"><i class="fas fa-download"></i> Download Free (.zip)</a>`}
+    ${primaryActionBtn(item.downloadUrl, true)}
     ${item.repoUrl ? `
       <a href="${item.repoUrl}" target="_blank" rel="noopener" class="btn btn-secondary">
         <i class="fab fa-github"></i> View GitHub Repo

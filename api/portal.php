@@ -67,6 +67,24 @@ function ensureStorage(): void {
     if (!file_exists(FREE_ITEMS_FILE)) {
         $seedFree = [
             [
+                'id'            => 'cine-vani-ott-movie-finder',
+                'title'         => 'CineVani: Hindi & South Indian OTT Movie Finder',
+                'category'      => 'tool',
+                'categoryLabel' => 'Free Tool / App',
+                'badge'         => '100% Free Web App',
+                'summary'       => 'Discover Hindi original, Hindi-dubbed, and South Indian (Tamil, Telugu, Malayalam, Kannada) movies across Netflix, Amazon Prime Video, JioHotstar, ZEE5, and SonyLIV with IMDb filters and personal watchlists.',
+                'downloadUrl'   => 'https://hindi-ott-movies.vercel.app',
+                'repoUrl'       => 'https://github.com/Dipom98/cine-vani',
+                'instructions'  => "1. Click \"Open Live Site\" to launch CineVani in your browser.\n2. Pick your OTT platforms (Netflix & Prime Video are selected by default, plus JioHotstar, ZEE5, SonyLIV, Apple TV, Disney+, MUBI, and more).\n3. Use the South Indian Cinema filter (defaults to Hindi Dubbed Only, or switch to Tamil, Telugu, Malayalam, Kannada, or English audio).\n4. Filter by region (70 supported markets), IMDb rating (6.0+ default or custom slider), genre, and release year.\n5. Create a free account to save movies to your Want to Watch and Already Watched lists.",
+                'highlights'    => [
+                    'South Indian & Hindi-dubbed movie finder (Tamil, Telugu, Malayalam, Kannada)',
+                    'Multi-platform OTT search: Netflix, Prime Video, JioHotstar, ZEE5, SonyLIV',
+                    '70-country region selector & IMDb rating filter',
+                    'Personal Want to Watch & Already Watched watchlist sync'
+                ],
+                'updatedAt'     => date('c'),
+            ],
+            [
                 'id'            => 'pdf-size-decreaser',
                 'title'         => 'PDF Tool Hub (Compress, Merge & Split)',
                 'category'      => 'tool',
@@ -106,96 +124,72 @@ function ensureStorage(): void {
         file_put_contents(FREE_ITEMS_FILE, json_encode($seedFree, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
         @file_put_contents(DATA_DIR . '/.seeded_pdf_v1', '1');
         @file_put_contents(DATA_DIR . '/.seeded_pdf_hub_v1', '1');
-    } elseif (!file_exists(DATA_DIR . '/.seeded_pdf_hub_v1')) {
-        $existingFree = json_decode((string) file_get_contents(FREE_ITEMS_FILE), true);
-        if (is_array($existingFree)) {
-            $foundHub = false;
-            foreach ($existingFree as &$fi) {
-                if (($fi['id'] ?? '') === 'pdf-size-decreaser') {
-                    $fi['title']        = 'PDF Tool Hub (Compress, Merge & Split)';
-                    $fi['badge']        = '3-in-1 Free & Private';
-                    $fi['summary']      = 'All-in-one PDF suite: decrease PDF size (1 MB, 2 MB, 5 MB, 10 MB), merge multiple PDFs, and split pages into separate files right in your browser.';
-                    $fi['downloadUrl']  = '/pdf-tools';
-                    $fi['instructions'] = "1. Click \"Open Tool\" to launch the PDF Tool Hub.\n2. Choose a tab: Decrease Size, Merge PDFs, or Split PDF.\n3. Upload your file(s), choose your target size or page range, and download.\n4. Everything runs 100% locally in your browser with zero server uploads.";
-                    $fi['highlights']   = [
-                        'Decrease PDF size to 1 MB, 2 MB, 5 MB, 10 MB or custom',
-                        'Merge multiple PDFs in any order you want',
-                        'Split by page range (e.g. 1-3, 5) or every page into a ZIP',
-                        '100% private: files never leave your device'
-                    ];
-                    $fi['updatedAt']    = date('c');
-                    $foundHub = true;
-                    break;
+        @file_put_contents(DATA_DIR . '/.seeded_cinevani_v1', '1');
+    } else {
+        if (!file_exists(DATA_DIR . '/.seeded_pdf_hub_v1')) {
+            $existingFree = json_decode((string) file_get_contents(FREE_ITEMS_FILE), true);
+            if (is_array($existingFree)) {
+                $foundHub = false;
+                foreach ($existingFree as &$fi) {
+                    if (($fi['id'] ?? '') === 'pdf-size-decreaser') {
+                        $fi['title']        = 'PDF Tool Hub (Compress, Merge & Split)';
+                        $fi['badge']        = '3-in-1 Free & Private';
+                        $fi['summary']      = 'All-in-one PDF suite: decrease PDF size (1 MB, 2 MB, 5 MB, 10 MB), merge multiple PDFs, and split pages into separate files right in your browser.';
+                        $fi['downloadUrl']  = '/pdf-tools';
+                        $fi['instructions'] = "1. Click \"Open Tool\" to launch the PDF Tool Hub.\n2. Choose a tab: Decrease Size, Merge PDFs, or Split PDF.\n3. Upload your file(s), choose your target size or page range, and download.\n4. Everything runs 100% locally in your browser with zero server uploads.";
+                        $fi['highlights']   = [
+                            'Decrease PDF size to 1 MB, 2 MB, 5 MB, 10 MB or custom',
+                            'Merge multiple PDFs in any order you want',
+                            'Split by page range (e.g. 1-3, 5) or every page into a ZIP',
+                            '100% private: files never leave your device'
+                        ];
+                        $fi['updatedAt']    = date('c');
+                        $foundHub = true;
+                        break;
+                    }
+                }
+                unset($fi);
+                if ($foundHub) {
+                    file_put_contents(FREE_ITEMS_FILE, json_encode($existingFree, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
                 }
             }
-            unset($fi);
-            if ($foundHub) {
-                file_put_contents(FREE_ITEMS_FILE, json_encode($existingFree, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
-            }
+            @file_put_contents(DATA_DIR . '/.seeded_pdf_hub_v1', '1');
         }
-        @file_put_contents(DATA_DIR . '/.seeded_pdf_hub_v1', '1');
-    } elseif (!file_exists(DATA_DIR . '/.seeded_pdf_v1')) {
-        $existingFree = json_decode((string) file_get_contents(FREE_ITEMS_FILE), true);
-        if (is_array($existingFree)) {
-            $hasPdf = false;
-            foreach ($existingFree as $fi) {
-                if (($fi['id'] ?? '') === 'pdf-size-decreaser') {
-                    $hasPdf = true;
-                    break;
+
+        if (!file_exists(DATA_DIR . '/.seeded_cinevani_v1')) {
+            $existingFree = json_decode((string) file_get_contents(FREE_ITEMS_FILE), true);
+            if (is_array($existingFree)) {
+                $hasCine = false;
+                foreach ($existingFree as $fi) {
+                    if (($fi['id'] ?? '') === 'cine-vani-ott-movie-finder') {
+                        $hasCine = true;
+                        break;
+                    }
+                }
+                if (!$hasCine) {
+                    array_unshift($existingFree, [
+                        'id'            => 'cine-vani-ott-movie-finder',
+                        'title'         => 'CineVani: Hindi & South Indian OTT Movie Finder',
+                        'category'      => 'tool',
+                        'categoryLabel' => 'Free Tool / App',
+                        'badge'         => '100% Free Web App',
+                        'summary'       => 'Discover Hindi original, Hindi-dubbed, and South Indian (Tamil, Telugu, Malayalam, Kannada) movies across Netflix, Amazon Prime Video, JioHotstar, ZEE5, and SonyLIV with IMDb filters and personal watchlists.',
+                        'downloadUrl'   => 'https://hindi-ott-movies.vercel.app',
+                        'repoUrl'       => 'https://github.com/Dipom98/cine-vani',
+                        'instructions'  => "1. Click \"Open Live Site\" to launch CineVani in your browser.\n2. Pick your OTT platforms (Netflix & Prime Video are selected by default, plus JioHotstar, ZEE5, SonyLIV, Apple TV, Disney+, MUBI, and more).\n3. Use the South Indian Cinema filter (defaults to Hindi Dubbed Only, or switch to Tamil, Telugu, Malayalam, Kannada, or English audio).\n4. Filter by region (70 supported markets), IMDb rating (6.0+ default or custom slider), genre, and release year.\n5. Create a free account to save movies to your Want to Watch and Already Watched lists.",
+                        'highlights'    => [
+                            'South Indian & Hindi-dubbed movie finder (Tamil, Telugu, Malayalam, Kannada)',
+                            'Multi-platform OTT search: Netflix, Prime Video, JioHotstar, ZEE5, SonyLIV',
+                            '70-country region selector & IMDb rating filter',
+                            'Personal Want to Watch & Already Watched watchlist sync'
+                        ],
+                        'updatedAt'     => date('c'),
+                    ]);
+                    file_put_contents(FREE_ITEMS_FILE, json_encode($existingFree, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
                 }
             }
-            if (!$hasPdf) {
-                array_unshift($existingFree, [
-                    'id'            => 'pdf-size-decreaser',
-                    'title'         => 'PDF Size Decreaser (No Quality Loss)',
-                    'category'      => 'tool',
-                    'categoryLabel' => 'Free Tool / App',
-                    'badge'         => '100% Free & Private',
-                    'summary'       => 'Shrink any PDF to your target size (1 MB, 2 MB, 5 MB, 10 MB, or custom) right in your browser while preserving crisp readability.',
-                    'downloadUrl'   => '/pdf-compressor',
-                    'repoUrl'       => '',
-                    'instructions'  => "1. Open the PDF Size Decreaser tool.\n2. Upload or drag-and-drop your PDF file.\n3. Select your desired target size (1 MB, 2 MB, 5 MB, 10 MB, or enter a custom MB limit).\n4. Click \"Decrease PDF Size\" and download your optimized PDF. Everything runs locally in your browser.",
-                    'highlights'    => [
-                        'Choose target size: 1 MB, 2 MB, 5 MB, 10 MB or custom',
-                        'Lossless structural pass first (0% quality loss)',
-                        'High-DPI smart optimization if further reduction is needed',
-                        '100% private: files never leave your device'
-                    ],
-                    'updatedAt'     => date('c'),
-                ]);
-                file_put_contents(FREE_ITEMS_FILE, json_encode($existingFree, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
-            }
+            @file_put_contents(DATA_DIR . '/.seeded_cinevani_v1', '1');
         }
-        @file_put_contents(DATA_DIR . '/.seeded_pdf_v1', '1');
-        @file_put_contents(DATA_DIR . '/.seeded_pdf_hub_v1', '1');
-    } elseif (!file_exists(DATA_DIR . '/.seeded_pdf_hub_v1')) {
-        $existingFree = json_decode((string) file_get_contents(FREE_ITEMS_FILE), true);
-        if (is_array($existingFree)) {
-            $foundHub = false;
-            foreach ($existingFree as &$fi) {
-                if (($fi['id'] ?? '') === 'pdf-size-decreaser') {
-                    $fi['title']        = 'PDF Tool Hub (Compress, Merge & Split)';
-                    $fi['badge']        = '3-in-1 Free & Private';
-                    $fi['summary']      = 'All-in-one PDF suite: decrease PDF size (1 MB, 2 MB, 5 MB, 10 MB), merge multiple PDFs, and split pages into separate files right in your browser.';
-                    $fi['downloadUrl']  = '/pdf-tools';
-                    $fi['instructions'] = "1. Click \"Open Tool\" to launch the PDF Tool Hub.\n2. Choose a tab: Decrease Size, Merge PDFs, or Split PDF.\n3. Upload your file(s), choose your target size or page range, and download.\n4. Everything runs 100% locally in your browser with zero server uploads.";
-                    $fi['highlights']   = [
-                        'Decrease PDF size to 1 MB, 2 MB, 5 MB, 10 MB or custom',
-                        'Merge multiple PDFs in any order you want',
-                        'Split by page range (e.g. 1-3, 5) or every page into a ZIP',
-                        '100% private: files never leave your device'
-                    ];
-                    $fi['updatedAt']    = date('c');
-                    $foundHub = true;
-                    break;
-                }
-            }
-            unset($fi);
-            if ($foundHub) {
-                file_put_contents(FREE_ITEMS_FILE, json_encode($existingFree, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
-            }
-        }
-        @file_put_contents(DATA_DIR . '/.seeded_pdf_hub_v1', '1');
     }
 
     if (!file_exists(IDEAS_FILE)) {
